@@ -378,7 +378,7 @@ After implementing this story, the user can: scorrere la pagina risultato e trov
 
 #### US-016: Accordion "Approfondisci" con spiegazione tecnica
 
-**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** DONE
 **Blocked by:** US-015
 
 **Story**
