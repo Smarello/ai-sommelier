@@ -14,11 +14,11 @@
 | EP-000 | Project Foundation | 3 | 6 | Foundation |
 | EP-001 | Input del piatto | 5 | 13 | MVP |
 | EP-002 | Analisi AI e Abbinamento | 4 | 15 | MVP |
-| EP-003 | Presentazione del risultato | 6 | 17 | MVP |
+| EP-003 | Presentazione del risultato | 7 | 20 | MVP |
 
-**Total stories:** 18
-**Total story points:** 51
-**MVP stories:** 15 (45pt) — escludendo EP-000
+**Total stories:** 19
+**Total story points:** 54
+**MVP stories:** 16 (48pt) — escludendo EP-000
 
 ---
 
@@ -177,7 +177,7 @@ After implementing this story, the user can: digitare "risotto al tartufo nero" 
 
 #### US-007: Input vocale
 
-**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** REVIEW
 **Blocked by:** -
 
 **Story**
@@ -437,6 +437,28 @@ After implementing this story, the user can: inviare il piatto e vedere prima ap
 - [ ] La spiegazione semplice appare successivamente, man mano che viene generata
 - [ ] La sezione tecnica è l'ultima a renderizzarsi
 - [ ] In caso di errore di rete o timeout, viene mostrato un messaggio di errore con opzione di riprovare
+
+---
+
+#### US-019: Riepilogo input nella pagina risultato
+
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Blocked by:** -
+
+**Story**
+As Marco o Giulia,
+I want vedere in cima alla pagina risultato un riepilogo di ciò che ho inviato all'analisi,
+so that so esattamente per quale piatto o foto ho ricevuto il consiglio.
+
+**Demonstrates**
+After implementing this story, the user can: ricevere il risultato e trovare in cima, prima della card del vino, la foto in miniatura (cliccabile per ingrandirla) e/o il testo descrittivo che ha inserito.
+
+**Acceptance Criteria**
+- [ ] La sezione riepilogo input appare in cima alla pagina risultato, sopra la card tipo vino
+- [ ] Se è stata fornita una foto: è visibile come thumbnail cliccabile; al click si apre la visualizzazione a schermo intero (lightbox/modal) con opzione di chiusura
+- [ ] Se è stato fornito testo (digitato o trascritto da voce): il testo è visibile verbatim nella sezione riepilogo
+- [ ] Se sono presenti sia foto che testo: entrambi sono mostrati nella stessa sezione
+- [ ] La sezione è visivamente distinta dal contenuto del risultato (es. sfondo diverso, separatore)
 
 ---
 
