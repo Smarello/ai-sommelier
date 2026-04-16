@@ -67,7 +67,7 @@ After implementing this story, the developer can: eseguire `npm run dev` e veder
 
 #### US-002: Configurazione ambiente OpenRouter
 
-**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 1 | **Status:** TODO
+**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 1 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**
