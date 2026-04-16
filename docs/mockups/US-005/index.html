@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AiSommelier — US-005: Scatto foto da fotocamera</title>
+  <style>
+    /* ── Design Tokens (identici a US-004) ─────────────────────────── */
+    :root {
+      --c-depth:       #0D0409;
+      --c-bg:          #13060F;
+      --c-surface:     #22091A;
+      --c-surface-2:   #320D27;
+      --c-border:      rgba(196,152,67,0.22);
+      --c-border-hi:   rgba(196,152,67,0.55);
+      --c-gold:        #C49843;
+      --c-gold-light:  #E2C275;
+      --c-cream:       #EDE0C4;
+      --c-ivory:       #FAF5E9;
+      --c-muted:       #9B8B72;
+      --c-wine:        #5C1930;
+      --c-merlot:      #7A1E3F;
+      --c-terra:       #B55C28;
+      --c-error:       #C0392B;
+      --c-error-bg:    rgba(192,57,43,0.12);
+      --c-error-border:rgba(192,57,43,0.38);
+      --c-disabled-bg: rgba(155,139,114,0.06);
+      --c-disabled-border: rgba(155,139,114,0.20);
+
+      --ff-display: Georgia, 'Times New Roman', serif;
+      --ff-ui:      -apple-system, system-ui, sans-serif;
+
+      --r-sm:   4px;
+      --r-md:   10px;
+      --r-lg:   18px;
+      --r-full: 999px;
+
+      --sp-2:   2px;
+      --sp-4:   4px;
+      --sp-8:   8px;
+      --sp-12:  12px;
+      --sp-16:  16px;
+      --sp-20:  20px;
+      --sp-24:  24px;
+      --sp-32:  32px;
+      --sp-40:  40px;
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button { cursor: pointer; font-family: var(--ff-ui); }
+
+    /* ── Layout ───────────────────────────────────────────────────── */
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 var(--sp-20);
+      position: relative;
+      z-index: 2;
+    }
+    .bottom-safe { height: 48px; }
+
+    /* ── Background ornament ─────────────────────────────────────── */
+    .bg-ornament {
+      position: fixed;
+      top: -80px;
+      right: -60px;
+      width: 340px;
+      height: 560px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────── */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-24) 0 var(--sp-12);
+    }
+    .logo { display: flex; align-items: center; gap: var(--sp-12); }
+    .logo-text {
+      font-family: var(--ff-display);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+    }
+    .logo-text .ai-part { color: var(--c-gold); }
+    .logo-text .rest    { color: var(--c-muted); }
+
+    /* ── Section label ───────────────────────────────────────────── */
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      opacity: 0.8;
+      margin-bottom: var(--sp-8);
+    }
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(28px, 8vw, 36px);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--c-ivory);
+      margin-bottom: var(--sp-4);
+    }
+    .section-title em { font-style: italic; color: var(--c-gold); }
+    .section-sub {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-muted);
+      line-height: 1.5;
+      margin-bottom: var(--sp-24);
+    }
+
+    /* ── Ornamental divider ──────────────────────────────────────── */
+    .orn-divider {
+      display: flex;
+      align-items: center;
+      margin: var(--sp-24) 0;
+    }
+    .orn-divider::before,
+    .orn-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(196,152,67,0.35), transparent);
+    }
+    .orn-divider-gem { margin: 0 var(--sp-12); flex-shrink: 0; }
+
+    /* ── State navigation tabs (mockup only) ─────────────────────── */
+    .state-nav {
+      display: flex;
+      gap: var(--sp-8);
+      margin-bottom: var(--sp-24);
+      background: rgba(13,4,9,0.5);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      padding: var(--sp-4);
+    }
+    .state-btn {
+      flex: 1;
+      padding: var(--sp-8) var(--sp-4);
+      background: transparent;
+      border: none;
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .state-btn.active {
+      background: rgba(196,152,67,0.15);
+      color: var(--c-gold);
+    }
+    .state-btn:hover:not(.active) { color: var(--c-cream); }
+
+    /* ── Mockup label badge ──────────────────────────────────────── */
+    .mockup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-4);
+      padding: 2px 10px;
+      background: rgba(196,152,67,0.08);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-full);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.7);
+    }
+
+    /* ── Input card ──────────────────────────────────────────────── */
+    .input-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-20);
+    }
+
+    /* ── Card label ──────────────────────────────────────────────── */
+    .card-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .card-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--c-border);
+    }
+
+    /* ── Camera zone (stato: camera disponibile) ─────────────────── */
+    .camera-zone {
+      border: 2px dashed rgba(196,152,67,0.28);
+      border-radius: var(--r-md);
+      padding: var(--sp-32) var(--sp-20);
+      text-align: center;
+      background: rgba(13,4,9,0.4);
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .camera-zone:hover {
+      border-color: rgba(196,152,67,0.50);
+      background: rgba(13,4,9,0.55);
+    }
+    .camera-zone:focus-within {
+      border-color: var(--c-gold);
+      outline: none;
+    }
+
+    /* Hidden file input con capture="environment" */
+    .camera-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .camera-icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto var(--sp-12);
+      border: 1px solid var(--c-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-gold);
+      opacity: 0.7;
+      /* Distinguiamo visivamente dalla galleria (US-004) con un anello
+         interno aggiuntivo e una sfumatura dorata */
+      background: radial-gradient(circle at 40% 35%, rgba(196,152,67,0.08) 0%, transparent 70%);
+    }
+
+    /* Shutter pulse — animazione sottile sull'icona fotocamera */
+    @keyframes shutter-pulse {
+      0%   { box-shadow: 0 0 0   0 rgba(196,152,67,0.0); }
+      50%  { box-shadow: 0 0 0   6px rgba(196,152,67,0.18); }
+      100% { box-shadow: 0 0 0  12px rgba(196,152,67,0.0); }
+    }
+    .camera-zone:hover .camera-icon-wrap {
+      opacity: 1;
+      animation: shutter-pulse 1.4s ease-in-out infinite;
+    }
+
+    .camera-label {
+      font-family: var(--ff-display);
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--c-cream);
+      margin-bottom: var(--sp-4);
+    }
+    .camera-hint {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-20);
+    }
+    .camera-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      padding: var(--sp-12) var(--sp-24);
+      background: linear-gradient(135deg, rgba(196,152,67,0.18) 0%, rgba(196,152,67,0.08) 100%);
+      border: 1px solid var(--c-gold);
+      border-radius: var(--r-full);
+      color: var(--c-gold);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .camera-zone:hover .camera-cta-btn {
+      background: linear-gradient(135deg, rgba(196,152,67,0.26) 0%, rgba(196,152,67,0.14) 100%);
+    }
+
+    /* ── Stato DISABLED — fotocamera non disponibile (desktop) ─────── */
+    .camera-zone.is-disabled {
+      border: 2px dashed var(--c-disabled-border);
+      background: var(--c-disabled-bg);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .camera-zone.is-disabled:hover {
+      border-color: var(--c-disabled-border);
+      background: var(--c-disabled-bg);
+    }
+    .camera-zone.is-disabled input[type="file"] {
+      pointer-events: none;
+    }
+    .camera-zone.is-disabled .camera-icon-wrap {
+      color: var(--c-muted);
+      background: none;
+      animation: none;
+    }
+    .camera-zone.is-disabled .camera-label {
+      color: var(--c-muted);
+    }
+    .camera-zone.is-disabled .camera-cta-btn {
+      border-color: rgba(155,139,114,0.35);
+      color: var(--c-muted);
+      background: transparent;
+    }
+
+    /* Tooltip su disabled */
+    .disabled-tooltip {
+      display: inline-block;
+      margin-top: var(--sp-8);
+      padding: var(--sp-4) var(--sp-12);
+      background: rgba(13,4,9,0.65);
+      border: 1px solid rgba(155,139,114,0.22);
+      border-radius: var(--r-full);
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Messaggio esplicativo desktop */
+    .desktop-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-12);
+      padding: var(--sp-12) var(--sp-16);
+      background: rgba(155,139,114,0.06);
+      border: 1px solid rgba(155,139,114,0.18);
+      border-radius: var(--r-md);
+      margin-top: var(--sp-12);
+    }
+    .desktop-notice-icon {
+      flex-shrink: 0;
+      color: var(--c-muted);
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+    .desktop-notice-text { flex: 1; }
+    .desktop-notice-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--c-cream);
+      margin-bottom: 2px;
+    }
+    .desktop-notice-body {
+      font-size: 12px;
+      color: var(--c-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Preview state (identica a US-004) ──────────────────────── */
+    .camera-zone.has-photo {
+      padding: 0;
+      border: 2px solid var(--c-border-hi);
+      border-style: solid;
+      overflow: hidden;
+      cursor: default;
+    }
+    .camera-zone.has-photo:hover {
+      border-color: var(--c-border-hi);
+      background: transparent;
+    }
+
+    .photo-preview {
+      width: 100%;
+      position: relative;
+      background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+    }
+    .photo-preview img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-preview-placeholder {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: var(--sp-8);
+      right: var(--sp-8);
+      background: rgba(13,4,9,0.80);
+      border: 1px solid rgba(196,152,67,0.35);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      color: var(--c-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      z-index: 5;
+    }
+    .photo-remove-btn:hover {
+      color: var(--c-cream);
+      border-color: rgba(196,152,67,0.65);
+      background: rgba(13,4,9,0.95);
+    }
+
+    /* Badge "Fotocamera" nella preview — differenziatore visivo vs US-004 */
+    .source-badge {
+      position: absolute;
+      top: var(--sp-8);
+      left: var(--sp-8);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px 3px 6px;
+      background: rgba(13,4,9,0.75);
+      border: 1px solid rgba(196,152,67,0.30);
+      border-radius: var(--r-full);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.80);
+      backdrop-filter: blur(4px);
+    }
+
+    .photo-meta {
+      padding: var(--sp-12) var(--sp-16);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      border-top: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.35);
+    }
+    .photo-meta-icon {
+      color: var(--c-gold);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .photo-meta-info { flex: 1; min-width: 0; }
+    .photo-meta-name {
+      font-size: 13px;
+      color: var(--c-cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-meta-size {
+      font-size: 11px;
+      color: var(--c-muted);
+      margin-top: 2px;
+    }
+    .photo-meta-check {
+      color: #6A8A6A;
+      flex-shrink: 0;
+    }
+
+    /* ── CTA button ──────────────────────────────────────────────── */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: var(--sp-16) var(--sp-32);
+      background: linear-gradient(135deg, #C49843 0%, #9A7428 100%);
+      color: var(--c-depth);
+      font-family: var(--ff-ui);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--r-full);
+      transition: opacity 0.2s, transform 0.15s;
+      text-align: center;
+      cursor: pointer;
+    }
+    .btn-primary:hover  { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Optional textarea ───────────────────────────────────────── */
+    .optional-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin: var(--sp-16) 0 var(--sp-8);
+    }
+    .wine-input {
+      width: 100%;
+      background: rgba(13,4,9,0.45);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-size: 15px;
+      line-height: 1.65;
+      padding: var(--sp-12) var(--sp-16);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .wine-input::placeholder { color: rgba(155,139,114,0.45); font-style: italic; }
+    .wine-input:focus { border-color: var(--c-border-hi); }
+
+    /* ── Footer note ─────────────────────────────────────────────── */
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--c-muted);
+      opacity: 0.5;
+      padding: var(--sp-16) 0 var(--sp-8);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Page entrance ───────────────────────────────────────────── */
+    .page-enter {
+      animation: page-in 0.35s ease forwards;
+    }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Shutter flash (feedback visivo allo scatto) ─────────────── */
+    @keyframes shutter-flash {
+      0%   { opacity: 0; }
+      10%  { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+    .shutter-flash-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: white;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .shutter-flash-overlay.flash {
+      display: block;
+      animation: shutter-flash 0.38s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Flash overlay (feedback scatto fotocamera) -->
+  <div class="shutter-flash-overlay" id="shutter-flash" aria-hidden="true"></div>
+
+  <!-- Background ornament — identico a US-004 con lieve variante ottica -->
+  <div class="bg-ornament" aria-hidden="true">
+    <svg viewBox="0 0 320 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M160 40 C80 40 24 120 24 192 C24 250 62 300 114 322 L100 450 L60 460 L260 460 L220 450 L206 322 C258 300 296 250 296 192 C296 120 240 40 160 40Z"
+            stroke="rgba(196,152,67,0.04)" stroke-width="1.5" fill="rgba(196,152,67,0.012)"/>
+      <!-- Elemento ottico: cerchio "obiettivo" — differenziatore rispetto a US-004 -->
+      <circle cx="160" cy="155" r="52" stroke="rgba(196,152,67,0.03)" stroke-width="1.5" fill="none"/>
+      <circle cx="160" cy="155" r="38" stroke="rgba(196,152,67,0.025)" stroke-width="1" fill="none"/>
+      <circle cx="160" cy="155" r="24" stroke="rgba(196,152,67,0.02)" stroke-width="0.8" fill="rgba(196,152,67,0.006)"/>
+      <path d="M46 220 C80 260 130 272 160 272 C190 272 240 260 274 220"
+            stroke="rgba(92,25,48,0.12)" stroke-width="1" fill="none"/>
+      <line x1="153" y1="450" x2="153" y2="480" stroke="rgba(196,152,67,0.04)" stroke-width="1.5"/>
+      <line x1="167" y1="450" x2="167" y2="480" stroke="rgba(196,152,67,0.04)" stroke-width="1.5"/>
+      <ellipse cx="160" cy="482" rx="62" ry="8" stroke="rgba(196,152,67,0.04)" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <header class="container">
+    <div class="app-header">
+      <div class="logo">
+        <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 4 Q18 1 21 0" stroke="#C49843" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M14 4 Q20 3 21 9 Q16 12 14 9 Q12 12 7 9 Q8 3 14 4Z" stroke="#C49843" stroke-width="0.8" fill="rgba(196,152,67,0.12)" stroke-linejoin="round"/>
+          <circle cx="14" cy="14" r="4" fill="#7A1E3F" opacity="0.7"/>
+          <circle cx="8"  cy="20" r="4" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="20" cy="20" r="4" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="3"  cy="26" r="3.5" fill="#5C1930" opacity="0.55"/>
+          <circle cx="14" cy="27" r="3.8" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="25" cy="26" r="3.5" fill="#5C1930" opacity="0.55"/>
+          <circle cx="12.5" cy="12.5" r="1" fill="rgba(255,255,255,0.15)"/>
+          <circle cx="6.5"  cy="18.5" r="0.9" fill="rgba(255,255,255,0.12)"/>
+        </svg>
+        <div class="logo-text">
+          <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+        </div>
+      </div>
+      <span class="mockup-badge">US-005</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container page-enter">
+
+    <!-- Hero text -->
+    <section style="padding: var(--sp-16) 0 var(--sp-8);">
+      <p class="section-eyebrow">Foto del piatto</p>
+      <h1 class="section-title">Scatta con la <em>fotocamera</em></h1>
+      <p class="section-sub">Immortala il piatto direttamente dall&rsquo;app e lascia che l&rsquo;AI scelga il vino ideale</p>
+    </section>
+
+    <!-- Ornamental divider -->
+    <div class="orn-divider" aria-hidden="true">
+      <span class="orn-divider-gem">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.45)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- State navigation (mockup only) -->
+    <nav class="state-nav" aria-label="Stato mockup">
+      <button class="state-btn active" onclick="switchState('camera')"   id="btn-camera">Fotocamera</button>
+      <button class="state-btn"        onclick="switchState('preview')"  id="btn-preview">Preview</button>
+      <button class="state-btn"        onclick="switchState('disabled')" id="btn-disabled">Desktop</button>
+    </nav>
+
+    <!-- Input card -->
+    <div class="input-card">
+      <p class="card-label">Scatta foto piatto</p>
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 1 — CAMERA DISPONIBILE (mobile)
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-camera">
+
+        <!-- Camera zone: pulsante che attiva fotocamera nativa -->
+        <div class="camera-zone"
+             id="camera-zone-main"
+             role="button"
+             aria-label="Scatta una foto con la fotocamera"
+             tabindex="0">
+
+          <!-- Input nativo con capture="environment" — attiva la fotocamera posteriore -->
+          <input type="file"
+                 id="camera-input"
+                 accept="image/jpeg,image/png,image/webp"
+                 capture="environment"
+                 aria-hidden="true"
+                 onchange="handleCameraCapture(this.files[0])">
+
+          <div class="camera-icon-wrap" aria-hidden="true">
+            <!-- Icona fotocamera — differente dalla galleria (US-004 usa icona landscape/image) -->
+            <svg width="26" height="22" viewBox="0 0 26 22" fill="none"
+                 stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <!-- Corpo fotocamera -->
+              <rect x="1" y="5" width="24" height="16" rx="3"/>
+              <!-- Obiettivo -->
+              <circle cx="13" cy="13" r="4.5"/>
+              <circle cx="13" cy="13" r="2"/>
+              <!-- Otturatore / protuberanza superiore -->
+              <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5"/>
+              <!-- Flash dot -->
+              <circle cx="21" cy="9" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+
+          <p class="camera-label">Scatta una foto</p>
+          <p class="camera-hint">Fotocamera posteriore &nbsp;&middot;&nbsp; JPG · PNG · WebP</p>
+
+          <div>
+            <span class="camera-cta-btn" aria-hidden="true">
+              <!-- Icona otturatore nel pulsante -->
+              <svg width="14" height="12" viewBox="0 0 26 22" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="5" width="24" height="16" rx="3"/>
+                <circle cx="13" cy="13" r="4.5"/>
+                <circle cx="13" cy="13" r="2"/>
+                <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5"/>
+              </svg>
+              Apri fotocamera
+            </span>
+          </div>
+        </div>
+        <!-- /camera zone -->
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary" disabled>
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+      <!-- /state-camera -->
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 2 — PREVIEW (foto scattata — identica a US-004)
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-preview" style="display:none;">
+
+        <!-- Upload zone con foto — identico a US-004 -->
+        <div class="camera-zone has-photo" id="camera-zone-preview">
+          <div class="photo-preview">
+
+            <!-- Badge source "Fotocamera" — differenziatore rispetto a US-004 (galleria) -->
+            <span class="source-badge" aria-label="Fonte: fotocamera">
+              <svg width="10" height="9" viewBox="0 0 26 22" fill="none"
+                   stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="5" width="24" height="16" rx="3"/>
+                <circle cx="13" cy="13" r="4.5"/>
+                <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5"/>
+              </svg>
+              Fotocamera
+            </span>
+
+            <!-- Placeholder immagine simulata (SVG piatto) -->
+            <svg id="preview-placeholder-cam"
+                 width="100%" height="220" viewBox="0 0 400 220"
+                 preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="dishGrad2" cx="45%" cy="48%" r="62%">
+                  <stop offset="0%" stop-color="#3D1820"/>
+                  <stop offset="100%" stop-color="#0E0508"/>
+                </radialGradient>
+                <radialGradient id="foodGrad2" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#C47830"/>
+                  <stop offset="60%" stop-color="#8B4010"/>
+                  <stop offset="100%" stop-color="#4A1A06"/>
+                </radialGradient>
+                <!-- Vignette fotografica — evoca scatto con fotocamera -->
+                <radialGradient id="vignetteGrad" cx="50%" cy="50%" r="70%">
+                  <stop offset="55%" stop-color="transparent"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0.55)"/>
+                </radialGradient>
+              </defs>
+              <!-- Background -->
+              <rect width="400" height="220" fill="url(#dishGrad2)"/>
+              <!-- Texture linee -->
+              <line x1="0" y1="55" x2="400" y2="55" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <line x1="0" y1="110" x2="400" y2="110" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <line x1="0" y1="165" x2="400" y2="165" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <!-- Piatto -->
+              <ellipse cx="200" cy="115" rx="92" ry="76" fill="rgba(255,250,240,0.065)" stroke="rgba(255,250,240,0.13)" stroke-width="1.5"/>
+              <ellipse cx="200" cy="115" rx="80" ry="65" fill="none" stroke="rgba(255,250,240,0.055)" stroke-width="1"/>
+              <!-- Cibo -->
+              <ellipse cx="200" cy="118" rx="60" ry="48" fill="url(#foodGrad2)" opacity="0.9"/>
+              <ellipse cx="197" cy="112" rx="42" ry="33" fill="rgba(200,120,50,0.35)"/>
+              <ellipse cx="202" cy="120" rx="28" ry="22" fill="rgba(160,80,30,0.45)"/>
+              <path d="M175 108 Q190 95 210 105 Q225 112 215 125"
+                    stroke="rgba(180,60,20,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <ellipse cx="208" cy="88" rx="5" ry="9" fill="rgba(72,110,55,0.55)" transform="rotate(-25 208 88)"/>
+              <ellipse cx="192" cy="86" rx="4" ry="7" fill="rgba(72,110,55,0.48)" transform="rotate(18 192 86)"/>
+              <ellipse cx="218" cy="95" rx="3" ry="6" fill="rgba(72,110,55,0.4)" transform="rotate(-40 218 95)"/>
+              <path d="M114 120 Q130 68 200 62 Q270 57 286 120"
+                    stroke="rgba(255,245,230,0.07)" stroke-width="1.5" fill="none"/>
+              <!-- Vignette fotografica -->
+              <rect width="400" height="220" fill="url(#vignetteGrad)"/>
+              <!-- Caption -->
+              <text x="200" y="200" text-anchor="middle"
+                    font-family="Georgia,serif" font-size="11"
+                    fill="rgba(155,139,114,0.45)" font-style="italic">
+                foto scattata al ristorante
+              </text>
+            </svg>
+
+            <!-- Immagine reale (mostrata quando l'utente scatta) -->
+            <img id="preview-img-cam"
+                 src=""
+                 alt="Foto del piatto scattata"
+                 style="display:none; position:absolute; inset:0; width:100%; height:220px; object-fit:cover;">
+
+            <!-- Pulsante rimozione -->
+            <button class="photo-remove-btn"
+                    onclick="removePhoto()"
+                    aria-label="Rimuovi foto">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Barra metadati file — usa icona fotocamera, non galleria -->
+          <div class="photo-meta">
+            <span class="photo-meta-icon" aria-hidden="true">
+              <svg width="14" height="12" viewBox="0 0 26 22" fill="none"
+                   stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="5" width="24" height="16" rx="3"/>
+                <circle cx="13" cy="13" r="4.5"/>
+                <circle cx="13" cy="13" r="2"/>
+                <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5"/>
+              </svg>
+            </span>
+            <div class="photo-meta-info">
+              <p class="photo-meta-name" id="preview-filename-cam">IMG_20260416_123045.jpg</p>
+              <p class="photo-meta-size" id="preview-filesize-cam">3.1 MB &middot; JPG</p>
+            </div>
+            <span class="photo-meta-check" aria-label="File accettato">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <!-- /camera zone preview -->
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary">
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+      <!-- /state-preview -->
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 3 — DISABLED (desktop, fotocamera non disponibile)
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-disabled" style="display:none;">
+
+        <!-- Camera zone disabilitata -->
+        <div class="camera-zone is-disabled"
+             id="camera-zone-disabled"
+             aria-disabled="true"
+             aria-describedby="desktop-notice-text"
+             tabindex="-1">
+
+          <!-- Input disabilitato — pointer-events: none via CSS -->
+          <input type="file"
+                 accept="image/jpeg,image/png,image/webp"
+                 capture="environment"
+                 disabled
+                 aria-hidden="true">
+
+          <div class="camera-icon-wrap" aria-hidden="true">
+            <!-- Icona fotocamera con barra diagonale "non disponibile" -->
+            <svg width="26" height="22" viewBox="0 0 26 22" fill="none"
+                 stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="5" width="24" height="16" rx="3"/>
+              <circle cx="13" cy="13" r="4.5"/>
+              <circle cx="13" cy="13" r="2"/>
+              <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5"/>
+              <!-- Barra diagonale "slash" — indica disabilitato -->
+              <line x1="4" y1="4" x2="22" y2="20" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+            </svg>
+          </div>
+
+          <p class="camera-label">Fotocamera non disponibile</p>
+          <p class="camera-hint">Funzione disponibile su smartphone</p>
+
+          <!-- Tooltip inline -->
+          <div>
+            <span class="disabled-tooltip" role="tooltip" id="camera-disabled-tooltip">
+              Fotocamera non disponibile su questo dispositivo
+            </span>
+          </div>
+        </div>
+        <!-- /camera zone disabled -->
+
+        <!-- Messaggio esplicativo desktop -->
+        <div class="desktop-notice" role="status" id="desktop-notice-text">
+          <span class="desktop-notice-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </span>
+          <div class="desktop-notice-text">
+            <p class="desktop-notice-title">Stai usando un desktop</p>
+            <p class="desktop-notice-body">
+              Lo scatto diretto dalla fotocamera richiede uno smartphone. Per procedere dal desktop,
+              usa <strong style="color: var(--c-cream);">carica dalla galleria</strong> (US-004).
+            </p>
+          </div>
+        </div>
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;" disabled
+                  style="opacity:0.45;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary" disabled>
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+      <!-- /state-disabled -->
+
+    </div><!-- /input-card -->
+
+    <!-- Trust line -->
+    <p class="footer-note" style="margin-top: var(--sp-16);">
+      Nessun account &middot; Nessun dato salvato &middot; Solo AI Sommelier
+    </p>
+
+    <div class="bottom-safe"></div>
+  </main>
+
+  <script>
+    /* ─── Costanti ────────────────────────────────────────────────── */
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const ALL_STATES = ['camera', 'preview', 'disabled'];
+
+    /* ─── Gestione stati (mockup nav) ────────────────────────────── */
+    function switchState(targetState) {
+      ALL_STATES.forEach(function(s) {
+        var panel = document.getElementById('state-' + s);
+        if (panel) panel.style.display = (s === targetState) ? '' : 'none';
+      });
+      ALL_STATES.forEach(function(s) {
+        var btn = document.getElementById('btn-' + s);
+        if (btn) btn.classList.toggle('active', s === targetState);
+      });
+    }
+
+    /* ─── Cattura fotocamera ─────────────────────────────────────── */
+    function handleCameraCapture(file) {
+      if (!file) return;
+
+      // Flash shutter feedback
+      triggerShutterFlash();
+
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        alert('Formato non supportato. Usa JPG, PNG o WebP.');
+        return;
+      }
+
+      // Mostra preview
+      var sizeLabel = formatFileSize(file.size);
+      var extLabel  = file.type.split('/')[1].toUpperCase();
+      document.getElementById('preview-filename-cam').textContent = file.name;
+      document.getElementById('preview-filesize-cam').textContent = sizeLabel + ' \u00B7 ' + extLabel;
+
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = document.getElementById('preview-img-cam');
+        var placeholder = document.getElementById('preview-placeholder-cam');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+
+      switchState('preview');
+    }
+
+    /* ─── Rimozione foto ─────────────────────────────────────────── */
+    function removePhoto() {
+      var img = document.getElementById('preview-img-cam');
+      var placeholder = document.getElementById('preview-placeholder-cam');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = '';
+
+      var camInput = document.getElementById('camera-input');
+      if (camInput) camInput.value = '';
+
+      switchState('camera');
+    }
+
+    /* ─── Flash otturatore ───────────────────────────────────────── */
+    function triggerShutterFlash() {
+      var overlay = document.getElementById('shutter-flash');
+      if (!overlay) return;
+      overlay.classList.remove('flash');
+      // Forza reflow per riavviare l'animazione
+      void overlay.offsetWidth;
+      overlay.classList.add('flash');
+      overlay.addEventListener('animationend', function handler() {
+        overlay.classList.remove('flash');
+        overlay.removeEventListener('animationend', handler);
+      });
+    }
+
+    /* ─── Accessibilità tastiera zona fotocamera ─────────────────── */
+    document.addEventListener('DOMContentLoaded', function() {
+      var zone = document.getElementById('camera-zone-main');
+      if (zone) {
+        zone.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var input = document.getElementById('camera-input');
+            if (input) input.click();
+          }
+        });
+      }
+    });
+
+    /* ─── Helper: formattazione dimensione file ───────────────────── */
+    function formatFileSize(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+      return Math.round(bytes / 1024) + ' KB';
+    }
+
+    /* ─── Simulazione camera detection (solo per il mockup) ─────────
+       In produzione: navigator.mediaDevices.enumerateDevices()
+       filtrando i dispositivi con kind === 'videoinput'.
+       Se l'array è vuoto → switchState('disabled').
+       Qui mostriamo lo stato "camera" di default.
+    ─────────────────────────────────────────────────────────────── */
+  </script>
+</body>
+</html>
