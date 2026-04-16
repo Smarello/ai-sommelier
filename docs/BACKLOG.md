@@ -247,7 +247,7 @@ After implementing this story, the developer can: inviare una richiesta POST con
 
 #### US-010: Riconoscimento piatto con confidence score
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** US-009
 
 **Story**

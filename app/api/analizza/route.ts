@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { analizzaPiatto } from '@/lib/openrouter';
+import type { RisultatoAbbinamento } from '@/types';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -54,8 +55,40 @@ export async function POST(request: NextRequest) {
 
   try {
     const stream = await analizzaPiatto(imageBase64, imageType, text);
-    return new Response(stream, {
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    const reader = stream.getReader();
+    const decoder = new TextDecoder();
+    const chunks: string[] = [];
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(decoder.decode(value, { stream: true }));
+    }
+    chunks.push(decoder.decode());
+    const rawJson = chunks.join('');
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch {
+      return new Response(
+        JSON.stringify({ error: 'Risposta AI non valida: JSON malformato.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || 'error' in parsed) {
+      return new Response(
+        JSON.stringify({ error: 'Errore durante l\'analisi AI.' }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const data = parsed as RisultatoAbbinamento;
+
+    data.confidence = Math.round(Math.max(0, Math.min(100, data.confidence)));
+
+    return new Response(JSON.stringify(data), {
+      headers: { 'Content-Type': 'application/json' },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Errore interno';
