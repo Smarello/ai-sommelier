@@ -1,9 +1,9 @@
 type Props = {
-  visibile: boolean;
+  visible: boolean;
 };
 
-export default function BannerAvviso({ visibile }: Props) {
-  if (!visibile) return null;
+export default function BannerAvviso({ visible }: Props) {
+  if (!visible) return null;
 
   return (
     <div

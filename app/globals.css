@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes sk-shimmer {
+  from { background-position: -200px 0; }
+  to   { background-position: 200px 0; }
+}
+.sk-pulse {
+  background: linear-gradient(90deg, rgba(196,152,67,0.06) 25%, rgba(196,152,67,0.12) 50%, rgba(196,152,67,0.06) 75%);
+  background-size: 400px 100%;
+  animation: sk-shimmer 1.4s infinite linear;
+  border-radius: 8px;
+}

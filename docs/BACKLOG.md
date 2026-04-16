@@ -420,7 +420,7 @@ After implementing this story, the user can: inviare un input ambiguo e ricevere
 
 #### US-018: Rendering progressivo del risultato (streaming)
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 5 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 5 | **Status:** DONE
 **Blocked by:** US-014
 
 **Story**

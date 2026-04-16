@@ -39,6 +39,7 @@ const UNSUPPORTED_GIF = {
 test.describe("US-004: Upload foto da galleria", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: /galleria/i }).click();
   });
 
   test("upload valido — anteprima visibile dopo selezione JPG", async ({ page }) => {

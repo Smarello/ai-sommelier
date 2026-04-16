@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { setAnalisiInput } from "@/lib/analisiStore";
 import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
 import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
 import InputTesto from "@/components/InputPiatto/InputTesto";
@@ -61,6 +62,7 @@ export default function Home() {
   }
 
   function handleScopriVino() {
+    setAnalisiInput(activeFile, testoInput.trim());
     router.push("/risultato");
   }
 

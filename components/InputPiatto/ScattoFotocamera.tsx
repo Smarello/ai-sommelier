@@ -6,12 +6,16 @@ interface Props {
   onFileChange: (file: File | null) => void;
 }
 
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+type CameraDetection = "detecting" | "available" | "unavailable";
 type CameraState = "empty" | "streaming" | "preview" | "error";
+type CaptureError = "size" | "type";
 
-type CameraErrorKind = "permission" | "unavailable";
-
-interface CameraError {
-  kind: CameraErrorKind;
+interface CaptureErrorInfo {
+  kind: CaptureError;
+  filename: string;
 }
 
 function formatFileSize(bytes: number): string {
@@ -52,11 +56,28 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const previewUrlRef = useRef<string | null>(null);
+  const captureInputRef = useRef<HTMLInputElement>(null);
 
+  const [detection, setDetection] = useState<CameraDetection>("detecting");
   const [cameraState, setCameraState] = useState<CameraState>("empty");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [cameraError, setCameraError] = useState<CameraError | null>(null);
+  const [captureError, setCaptureError] = useState<CaptureErrorInfo | null>(null);
+
+  // Rileva disponibilità camera su mount
+  useEffect(() => {
+    if (!navigator.mediaDevices?.enumerateDevices) {
+      setDetection("unavailable");
+      return;
+    }
+    navigator.mediaDevices
+      .enumerateDevices()
+      .then((devices) => {
+        const hasCamera = devices.some((d) => d.kind === "videoinput");
+        setDetection(hasCamera ? "available" : "unavailable");
+      })
+      .catch(() => setDetection("unavailable"));
+  }, []);
 
   useEffect(() => {
     if (cameraState === "streaming" && streamRef.current && videoRef.current) {
@@ -83,6 +104,32 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
     setPreviewUrl(url);
   }
 
+  function handleCaptureInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setCaptureError({ kind: "type", filename: file.name });
+      setCameraState("error");
+      onFileChange(null);
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setCaptureError({ kind: "size", filename: file.name });
+      setCameraState("error");
+      onFileChange(null);
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    updatePreviewUrl(url);
+    setSelectedFile(file);
+    setCaptureError(null);
+    setCameraState("preview");
+    onFileChange(file);
+  }
+
   async function handleOpenCamera() {
     try {
       let stream: MediaStream;
@@ -91,19 +138,13 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
           video: { facingMode: "environment" },
         });
       } catch {
-        // Desktop typically has no "environment" camera — fall back to any
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
       }
       streamRef.current = stream;
       setCameraState("streaming");
-    } catch (err: unknown) {
-      const name = err instanceof Error ? err.name : "";
-      const kind: CameraErrorKind =
-        name === "NotAllowedError" || name === "PermissionDeniedError"
-          ? "permission"
-          : "unavailable";
-      setCameraError({ kind });
-      setCameraState("error");
+    } catch {
+      // getUserMedia failed — fall back to native file input
+      captureInputRef.current?.click();
     }
   }
 
@@ -124,7 +165,7 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
         const url = URL.createObjectURL(file);
         updatePreviewUrl(url);
         setSelectedFile(file);
-        setCameraError(null);
+        setCaptureError(null);
         setCameraState("preview");
         onFileChange(file);
       },
@@ -141,28 +182,101 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
   function handleRemove() {
     updatePreviewUrl(null);
     setSelectedFile(null);
-    setCameraError(null);
+    setCaptureError(null);
     setCameraState("empty");
     onFileChange(null);
-  }
-
-  function handleRetry() {
-    setCameraError(null);
-    setCameraState("empty");
   }
 
   const extLabel = selectedFile
     ? selectedFile.type.split("/")[1]?.toUpperCase() ?? ""
     : "";
 
+  // --- Stato: rilevamento in corso ---
+  if (detection === "detecting") {
+    return (
+      <div
+        style={{
+          border: "2px dashed rgba(196,152,67,0.18)",
+          borderRadius: 10,
+          padding: "32px 20px",
+          textAlign: "center",
+          background: "rgba(13,4,9,0.4)",
+        }}
+        aria-busy="true"
+        aria-label="Verifica disponibilità fotocamera"
+      />
+    );
+  }
+
+  // --- Stato: fotocamera non disponibile ---
+  if (detection === "unavailable") {
+    return (
+      <div>
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            background: "rgba(34,9,26,0.5)",
+            border: "1px solid rgba(196,152,67,0.18)",
+            borderRadius: 10,
+            padding: "12px 16px",
+            marginBottom: 12,
+            fontSize: 13,
+            color: "#9B8B72",
+          }}
+        >
+          Stai usando un desktop — la fotocamera potrebbe non essere disponibile.
+        </div>
+        <div
+          aria-disabled="true"
+          style={{
+            border: "2px dashed rgba(196,152,67,0.18)",
+            borderRadius: 10,
+            padding: "32px 20px",
+            textAlign: "center",
+            background: "rgba(13,4,9,0.4)",
+            opacity: 0.5,
+            cursor: "not-allowed",
+          }}
+        >
+          <p
+            style={{
+              fontFamily: "Georgia, 'Times New Roman', serif",
+              fontSize: 17,
+              color: "#EDE0C4",
+              marginBottom: 8,
+            }}
+          >
+            Fotocamera non disponibile su questo dispositivo
+          </p>
+          <p style={{ fontSize: 11, color: "#9B8B72" }}>
+            Passa alla tab Galleria per caricare una foto
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Camera disponibile ---
   return (
     <div>
+      {/* Input nascosto per capture nativo (mobile) e test */}
+      <input
+        ref={captureInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        aria-hidden="true"
+        className="sr-only"
+        onChange={handleCaptureInputChange}
+      />
+
       {/* Empty state */}
       {cameraState === "empty" && (
         <div
           role="button"
           tabIndex={0}
-          aria-label="Apri la fotocamera per scattare una foto"
+          aria-label="Scatta una foto con la fotocamera"
           onClick={handleOpenCamera}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -242,7 +356,7 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
         </div>
       )}
 
-      {/* Streaming state — live webcam preview */}
+      {/* Streaming state */}
       {cameraState === "streaming" && (
         <div
           style={{
@@ -442,17 +556,17 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
       )}
 
       {/* Error state */}
-      {cameraState === "error" && (
+      {cameraState === "error" && captureError && (
         <>
           <div
             role="button"
             tabIndex={0}
-            aria-label="Riprova ad aprire la fotocamera"
-            onClick={handleRetry}
+            aria-label="Scatta una foto con la fotocamera"
+            onClick={handleOpenCamera}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                handleRetry();
+                handleOpenCamera();
               }
             }}
             style={{
@@ -464,23 +578,6 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
               cursor: "pointer",
             }}
           >
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                margin: "0 auto 12px",
-                border: "1px solid rgba(192,57,43,0.35)",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#E57368",
-                opacity: 0.9,
-              }}
-              aria-hidden="true"
-            >
-              <CameraIcon />
-            </div>
             <p
               style={{
                 fontFamily: "Georgia, 'Times New Roman', serif",
@@ -489,92 +586,56 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
                 marginBottom: 4,
               }}
             >
-              Fotocamera non disponibile
-            </p>
-            <p
-              style={{
-                fontSize: 11,
-                letterSpacing: "0.08em",
-                color: "#9B8B72",
-                marginBottom: 20,
-              }}
-            >
-              {cameraError?.kind === "permission"
-                ? "Accesso negato dal browser"
-                : "Dispositivo non trovato o in uso"}
-            </p>
-            <span
-              aria-hidden="true"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "12px 24px",
-                background:
-                  "linear-gradient(135deg, rgba(192,57,43,0.12) 0%, rgba(192,57,43,0.05) 100%)",
-                border: "1px solid rgba(192,57,43,0.6)",
-                borderRadius: 999,
-                color: "#E57368",
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-              }}
-            >
               Riprova
-            </span>
+            </p>
           </div>
 
-          {cameraError && (
-            <div
-              role="alert"
-              aria-live="polite"
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 12,
-                padding: "12px 16px",
-                background: "rgba(192,57,43,0.12)",
-                border: "1px solid rgba(192,57,43,0.38)",
-                borderRadius: 10,
-                marginTop: 12,
-              }}
+          <div
+            role="alert"
+            aria-live="polite"
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 12,
+              padding: "12px 16px",
+              background: "rgba(192,57,43,0.12)",
+              border: "1px solid rgba(192,57,43,0.38)",
+              borderRadius: 10,
+              marginTop: 12,
+            }}
+          >
+            <span
+              style={{ flexShrink: 0, marginTop: 1, color: "#C0392B" }}
+              aria-hidden="true"
             >
-              <span
-                style={{ flexShrink: 0, marginTop: 1, color: "#C0392B" }}
-                aria-hidden="true"
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-              </span>
-              <div style={{ flex: 1 }}>
-                <p
-                  style={{ fontSize: 13, fontWeight: 600, color: "#E57368", marginBottom: 2 }}
-                >
-                  {cameraError.kind === "permission"
-                    ? "Accesso fotocamera negato"
-                    : "Fotocamera non disponibile"}
-                </p>
-                <p style={{ fontSize: 12, color: "#9B8B72", lineHeight: 1.5 }}>
-                  {cameraError.kind === "permission"
-                    ? "Abilita i permessi della fotocamera nelle impostazioni del browser, poi riprova."
-                    : "Nessuna fotocamera trovata su questo dispositivo o già in uso da un'altra applicazione."}
-                </p>
-              </div>
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </span>
+            <div style={{ flex: 1 }}>
+              <p
+                style={{ fontSize: 13, fontWeight: 600, color: "#E57368", marginBottom: 2 }}
+              >
+                {captureError.kind === "size" ? "File troppo grande" : "Formato non supportato"}
+              </p>
+              <p style={{ fontSize: 12, color: "#9B8B72", lineHeight: 1.5 }}>
+                {captureError.kind === "size"
+                  ? `Massimo 10 MB consentiti. Il file selezionato supera il limite ("${captureError.filename}").`
+                  : `Formato non accettato. Usa JPG, PNG o WebP ("${captureError.filename}").`}
+              </p>
             </div>
-          )}
+          </div>
         </>
       )}
     </div>
