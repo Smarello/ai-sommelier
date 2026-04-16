@@ -2,9 +2,59 @@
 
 import { useState } from "react";
 import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
+import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
+
+type InputTab = "galleria" | "fotocamera";
+
+function GalleryIcon() {
+  return (
+    <svg
+      width="15"
+      height="13"
+      viewBox="0 0 24 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="1" y="2" width="22" height="16" rx="2" />
+      <circle cx="8" cy="8" r="2" />
+      <path d="M21 14 L16 9 L10 15" />
+      <path d="M13 14 L11 12 L8 15" />
+    </svg>
+  );
+}
+
+function CameraTabIcon() {
+  return (
+    <svg
+      width="15"
+      height="13"
+      viewBox="0 0 26 22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="1" y="5" width="24" height="16" rx="3" />
+      <circle cx="13" cy="13" r="4.5" />
+      <path d="M9 5 L9 2 Q9 1 10 1 L16 1 Q17 1 17 2 L17 5" />
+    </svg>
+  );
+}
 
 export default function Home() {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [activeTab, setActiveTab] = useState<InputTab>("fotocamera");
+  const [activeFile, setActiveFile] = useState<File | null>(null);
+
+  function handleTabChange(tab: InputTab) {
+    if (tab !== activeTab) {
+      setActiveTab(tab);
+      setActiveFile(null);
+    }
+  }
 
   return (
     <main
@@ -62,10 +112,10 @@ export default function Home() {
             Foto del piatto
           </p>
           <h1 style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(28px, 8vw, 36px)", fontWeight: 300, lineHeight: 1.15, color: "#FAF5E9", marginBottom: 4 }}>
-            Seleziona dalla <em style={{ fontStyle: "italic", color: "#C49843" }}>galleria</em>
+            Fotografa il tuo <em style={{ fontStyle: "italic", color: "#C49843" }}>piatto</em>
           </h1>
           <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 15, fontWeight: 300, fontStyle: "italic", color: "#9B8B72", lineHeight: 1.5, marginBottom: 24 }}>
-            Carica una foto del piatto e lascia che l&rsquo;AI scelga il vino ideale
+            Scatta o carica una foto del piatto e lascia che l&rsquo;AI scelga il vino ideale
           </p>
         </section>
 
@@ -91,12 +141,48 @@ export default function Home() {
             padding: 20,
           }}
         >
-          <p style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.22em", textTransform: "uppercase", color: "#9B8B72", marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-            Carica foto piatto
-            <span style={{ flex: 1, height: 1, background: "rgba(196,152,67,0.22)" }} />
-          </p>
+          {/* Tab switcher */}
+          <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+            {(["fotocamera", "galleria"] as InputTab[]).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => handleTabChange(tab)}
+                style={{
+                  flex: 1,
+                  padding: "10px 14px",
+                  background:
+                    activeTab === tab ? "rgba(196,152,67,0.12)" : "transparent",
+                  border: `1px solid ${
+                    activeTab === tab
+                      ? "rgba(196,152,67,0.6)"
+                      : "rgba(196,152,67,0.22)"
+                  }`,
+                  borderRadius: 8,
+                  color: activeTab === tab ? "#C49843" : "#9B8B72",
+                  fontSize: 11,
+                  fontWeight: 500,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 7,
+                }}
+              >
+                {tab === "galleria" ? <GalleryIcon /> : <CameraTabIcon />}
+                {tab === "galleria" ? "Galleria" : "Fotocamera"}
+              </button>
+            ))}
+          </div>
 
-          <UploadFotoGalleria onFileChange={setSelectedFile} />
+          {activeTab === "galleria" && (
+            <UploadFotoGalleria onFileChange={setActiveFile} />
+          )}
+          {activeTab === "fotocamera" && (
+            <ScattoFotocamera onFileChange={setActiveFile} />
+          )}
 
           {/* Optional context textarea */}
           <p style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", color: "#9B8B72", margin: "16px 0 8px" }}>
@@ -124,14 +210,12 @@ export default function Home() {
           <div style={{ marginTop: 20 }}>
             <button
               type="button"
-              disabled={!selectedFile}
+              disabled={!activeFile}
               style={{
                 display: "block",
                 width: "100%",
                 padding: "16px 32px",
-                background: selectedFile
-                  ? "linear-gradient(135deg, #C49843 0%, #9A7428 100%)"
-                  : "linear-gradient(135deg, #C49843 0%, #9A7428 100%)",
+                background: "linear-gradient(135deg, #C49843 0%, #9A7428 100%)",
                 color: "#0D0409",
                 fontFamily: "-apple-system, system-ui, sans-serif",
                 fontSize: 12,
@@ -140,8 +224,8 @@ export default function Home() {
                 textTransform: "uppercase",
                 border: "none",
                 borderRadius: 999,
-                cursor: selectedFile ? "pointer" : "not-allowed",
-                opacity: selectedFile ? 1 : 0.35,
+                cursor: activeFile ? "pointer" : "not-allowed",
+                opacity: activeFile ? 1 : 0.35,
                 textAlign: "center",
               }}
             >

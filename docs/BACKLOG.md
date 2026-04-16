@@ -137,7 +137,7 @@ After implementing this story, the user can: aprire l'app, toccare il pulsante d
 
 #### US-005: Scatto foto da fotocamera
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** REVIEW
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
