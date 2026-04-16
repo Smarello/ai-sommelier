@@ -116,7 +116,7 @@ After implementing this story, the developer can: fare push su `main` e vedere i
 
 #### US-004: Upload foto da galleria
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** REVIEW
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
