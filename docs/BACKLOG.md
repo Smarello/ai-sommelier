@@ -198,7 +198,7 @@ After implementing this story, the user can: toccare il pulsante microfono, dire
 
 #### US-008: Combinazione input foto + testo aggiuntivo
 
-**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** US-004
 
 **Story**
@@ -268,7 +268,7 @@ After implementing this story, the developer can: inviare la foto di un piatto r
 
 #### US-011: Generazione consiglio di abbinamento e spiegazioni
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** IN PROGRESS
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** REVIEW
 **Blocked by:** US-009
 
 **Story**
