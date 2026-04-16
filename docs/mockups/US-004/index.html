@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AiSommelier — US-004: Upload foto da galleria</title>
+  <style>
+    /* ── Design Tokens ─────────────────────────────────────────────── */
+    :root {
+      --c-depth:       #0D0409;
+      --c-bg:          #13060F;
+      --c-surface:     #22091A;
+      --c-surface-2:   #320D27;
+      --c-border:      rgba(196,152,67,0.22);
+      --c-border-hi:   rgba(196,152,67,0.55);
+      --c-gold:        #C49843;
+      --c-gold-light:  #E2C275;
+      --c-cream:       #EDE0C4;
+      --c-ivory:       #FAF5E9;
+      --c-muted:       #9B8B72;
+      --c-wine:        #5C1930;
+      --c-merlot:      #7A1E3F;
+      --c-terra:       #B55C28;
+      --c-error:       #C0392B;
+      --c-error-bg:    rgba(192,57,43,0.12);
+      --c-error-border:rgba(192,57,43,0.38);
+
+      --ff-display: Georgia, 'Times New Roman', serif;
+      --ff-ui:      -apple-system, system-ui, sans-serif;
+
+      --r-sm:   4px;
+      --r-md:   10px;
+      --r-lg:   18px;
+      --r-full: 999px;
+
+      --sp-2:   2px;
+      --sp-4:   4px;
+      --sp-8:   8px;
+      --sp-12:  12px;
+      --sp-16:  16px;
+      --sp-20:  20px;
+      --sp-24:  24px;
+      --sp-32:  32px;
+      --sp-40:  40px;
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button { cursor: pointer; font-family: var(--ff-ui); }
+
+    /* ── Layout ───────────────────────────────────────────────────── */
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 var(--sp-20);
+      position: relative;
+      z-index: 2;
+    }
+    .bottom-safe { height: 48px; }
+
+    /* ── Background ornament ─────────────────────────────────────── */
+    .bg-ornament {
+      position: fixed;
+      top: -80px;
+      right: -60px;
+      width: 340px;
+      height: 560px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────── */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-24) 0 var(--sp-12);
+    }
+    .logo { display: flex; align-items: center; gap: var(--sp-12); }
+    .logo-text {
+      font-family: var(--ff-display);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+    }
+    .logo-text .ai-part { color: var(--c-gold); }
+    .logo-text .rest    { color: var(--c-muted); }
+
+    /* ── Section label ───────────────────────────────────────────── */
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      opacity: 0.8;
+      margin-bottom: var(--sp-8);
+    }
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(28px, 8vw, 36px);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--c-ivory);
+      margin-bottom: var(--sp-4);
+    }
+    .section-title em { font-style: italic; color: var(--c-gold); }
+    .section-sub {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-muted);
+      line-height: 1.5;
+      margin-bottom: var(--sp-24);
+    }
+
+    /* ── Ornamental divider ──────────────────────────────────────── */
+    .orn-divider {
+      display: flex;
+      align-items: center;
+      margin: var(--sp-24) 0;
+    }
+    .orn-divider::before,
+    .orn-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(196,152,67,0.35), transparent);
+    }
+    .orn-divider-gem { margin: 0 var(--sp-12); flex-shrink: 0; }
+
+    /* ── State navigation tabs (mockup only) ─────────────────────── */
+    .state-nav {
+      display: flex;
+      gap: var(--sp-8);
+      margin-bottom: var(--sp-24);
+      background: rgba(13,4,9,0.5);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      padding: var(--sp-4);
+    }
+    .state-btn {
+      flex: 1;
+      padding: var(--sp-8) var(--sp-4);
+      background: transparent;
+      border: none;
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .state-btn.active {
+      background: rgba(196,152,67,0.15);
+      color: var(--c-gold);
+    }
+    .state-btn:hover:not(.active) { color: var(--c-cream); }
+
+    /* ── Mockup label badge ──────────────────────────────────────── */
+    .mockup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-4);
+      padding: 2px 10px;
+      background: rgba(196,152,67,0.08);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-full);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.7);
+    }
+
+    /* ── Input card ──────────────────────────────────────────────── */
+    .input-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-20);
+    }
+
+    /* ── Card label ──────────────────────────────────────────────── */
+    .card-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .card-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--c-border);
+    }
+
+    /* ── Upload zone ─────────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed rgba(196,152,67,0.28);
+      border-radius: var(--r-md);
+      padding: var(--sp-32) var(--sp-20);
+      text-align: center;
+      background: rgba(13,4,9,0.4);
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .upload-zone:hover {
+      border-color: rgba(196,152,67,0.5);
+      background: rgba(13,4,9,0.55);
+    }
+    .upload-zone:focus-within {
+      border-color: var(--c-gold);
+      outline: none;
+    }
+
+    /* Hidden file input */
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .upload-icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto var(--sp-12);
+      border: 1px solid var(--c-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-gold);
+      opacity: 0.7;
+    }
+    .upload-label {
+      font-family: var(--ff-display);
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--c-cream);
+      margin-bottom: var(--sp-4);
+    }
+    .upload-hint {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-20);
+    }
+    .upload-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      padding: var(--sp-12) var(--sp-24);
+      background: linear-gradient(135deg, rgba(196,152,67,0.18) 0%, rgba(196,152,67,0.08) 100%);
+      border: 1px solid var(--c-gold);
+      border-radius: var(--r-full);
+      color: var(--c-gold);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      position: relative;
+      z-index: 4; /* above the file input overlay */
+      pointer-events: none; /* let the file input above handle clicks */
+    }
+    .upload-zone:hover .upload-cta-btn {
+      background: linear-gradient(135deg, rgba(196,152,67,0.26) 0%, rgba(196,152,67,0.14) 100%);
+    }
+
+    /* ── Preview state ───────────────────────────────────────────── */
+    .upload-zone.has-photo {
+      padding: 0;
+      border: 2px solid var(--c-border-hi);
+      border-style: solid;
+      overflow: hidden;
+      cursor: default;
+    }
+    .upload-zone.has-photo:hover {
+      border-color: var(--c-border-hi);
+      background: transparent;
+    }
+
+    .photo-preview {
+      width: 100%;
+      position: relative;
+      background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+    }
+    .photo-preview img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-preview-placeholder {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: var(--sp-8);
+      right: var(--sp-8);
+      background: rgba(13,4,9,0.80);
+      border: 1px solid rgba(196,152,67,0.35);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      color: var(--c-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      z-index: 5;
+    }
+    .photo-remove-btn:hover {
+      color: var(--c-cream);
+      border-color: rgba(196,152,67,0.65);
+      background: rgba(13,4,9,0.95);
+    }
+
+    .photo-meta {
+      padding: var(--sp-12) var(--sp-16);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      border-top: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.35);
+    }
+    .photo-meta-icon {
+      color: var(--c-gold);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .photo-meta-info { flex: 1; min-width: 0; }
+    .photo-meta-name {
+      font-size: 13px;
+      color: var(--c-cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-meta-size {
+      font-size: 11px;
+      color: var(--c-muted);
+      margin-top: 2px;
+    }
+    .photo-meta-check {
+      color: #6A8A6A;
+      flex-shrink: 0;
+    }
+
+    /* ── Error message ───────────────────────────────────────────── */
+    .error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-12);
+      padding: var(--sp-12) var(--sp-16);
+      background: var(--c-error-bg);
+      border: 1px solid var(--c-error-border);
+      border-radius: var(--r-md);
+      margin-top: var(--sp-12);
+    }
+    .error-banner-icon { flex-shrink: 0; margin-top: 1px; color: var(--c-error); }
+    .error-banner-text { flex: 1; }
+    .error-banner-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #E57368;
+      margin-bottom: 2px;
+    }
+    .error-banner-body {
+      font-size: 12px;
+      color: var(--c-muted);
+      line-height: 1.5;
+    }
+
+    /* ── CTA button ──────────────────────────────────────────────── */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: var(--sp-16) var(--sp-32);
+      background: linear-gradient(135deg, #C49843 0%, #9A7428 100%);
+      color: var(--c-depth);
+      font-family: var(--ff-ui);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--r-full);
+      transition: opacity 0.2s, transform 0.15s;
+      text-align: center;
+      cursor: pointer;
+    }
+    .btn-primary:hover  { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Optional textarea ───────────────────────────────────────── */
+    .optional-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin: var(--sp-16) 0 var(--sp-8);
+    }
+    .wine-input {
+      width: 100%;
+      background: rgba(13,4,9,0.45);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-size: 15px;
+      line-height: 1.65;
+      padding: var(--sp-12) var(--sp-16);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .wine-input::placeholder { color: rgba(155,139,114,0.45); font-style: italic; }
+    .wine-input:focus { border-color: var(--c-border-hi); }
+
+    /* ── Footer note ─────────────────────────────────────────────── */
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--c-muted);
+      opacity: 0.5;
+      padding: var(--sp-16) 0 var(--sp-8);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Page entrance ───────────────────────────────────────────── */
+    .page-enter {
+      animation: page-in 0.35s ease forwards;
+    }
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Drag-over highlight ─────────────────────────────────────── */
+    .upload-zone.drag-over {
+      border-color: var(--c-gold);
+      background: rgba(196,152,67,0.06);
+    }
+    .upload-zone.drag-over .upload-icon-wrap {
+      opacity: 1;
+      color: var(--c-gold-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background ornament -->
+  <div class="bg-ornament" aria-hidden="true">
+    <svg viewBox="0 0 320 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M160 40 C80 40 24 120 24 192 C24 250 62 300 114 322 L100 450 L60 460 L260 460 L220 450 L206 322 C258 300 296 250 296 192 C296 120 240 40 160 40Z"
+            stroke="rgba(196,152,67,0.04)" stroke-width="1.5" fill="rgba(196,152,67,0.012)"/>
+      <path d="M46 220 C80 260 130 272 160 272 C190 272 240 260 274 220"
+            stroke="rgba(92,25,48,0.12)" stroke-width="1" fill="none"/>
+      <line x1="153" y1="450" x2="153" y2="480" stroke="rgba(196,152,67,0.04)" stroke-width="1.5"/>
+      <line x1="167" y1="450" x2="167" y2="480" stroke="rgba(196,152,67,0.04)" stroke-width="1.5"/>
+      <ellipse cx="160" cy="482" rx="62" ry="8" stroke="rgba(196,152,67,0.04)" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <header class="container">
+    <div class="app-header">
+      <div class="logo">
+        <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 4 Q18 1 21 0" stroke="#C49843" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M14 4 Q20 3 21 9 Q16 12 14 9 Q12 12 7 9 Q8 3 14 4Z" stroke="#C49843" stroke-width="0.8" fill="rgba(196,152,67,0.12)" stroke-linejoin="round"/>
+          <circle cx="14" cy="14" r="4" fill="#7A1E3F" opacity="0.7"/>
+          <circle cx="8"  cy="20" r="4" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="20" cy="20" r="4" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="3"  cy="26" r="3.5" fill="#5C1930" opacity="0.55"/>
+          <circle cx="14" cy="27" r="3.8" fill="#7A1E3F" opacity="0.65"/>
+          <circle cx="25" cy="26" r="3.5" fill="#5C1930" opacity="0.55"/>
+          <circle cx="12.5" cy="12.5" r="1" fill="rgba(255,255,255,0.15)"/>
+          <circle cx="6.5"  cy="18.5" r="0.9" fill="rgba(255,255,255,0.12)"/>
+        </svg>
+        <div class="logo-text">
+          <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+        </div>
+      </div>
+      <span class="mockup-badge">US-004</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container page-enter">
+
+    <!-- Hero text -->
+    <section style="padding: var(--sp-16) 0 var(--sp-8);">
+      <p class="section-eyebrow">Foto del piatto</p>
+      <h1 class="section-title">Seleziona dalla <em>galleria</em></h1>
+      <p class="section-sub">Carica una foto del piatto e lascia che l&rsquo;AI scelga il vino ideale</p>
+    </section>
+
+    <!-- Ornamental divider -->
+    <div class="orn-divider" aria-hidden="true">
+      <span class="orn-divider-gem">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.45)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- State navigation (mockup only) -->
+    <nav class="state-nav" aria-label="Stato mockup">
+      <button class="state-btn active" onclick="switchState('empty')"   id="btn-empty">Vuoto</button>
+      <button class="state-btn"        onclick="switchState('preview')" id="btn-preview">Preview</button>
+      <button class="state-btn"        onclick="switchState('error')"   id="btn-error">Errore</button>
+    </nav>
+
+    <!-- Input card -->
+    <div class="input-card">
+      <p class="card-label">Carica foto piatto</p>
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 1 — VUOTO
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-empty">
+
+        <!-- Upload zone -->
+        <div class="upload-zone"
+             id="upload-zone-empty"
+             role="button"
+             aria-label="Seleziona un'immagine dalla galleria"
+             tabindex="0"
+             ondragover="handleDragOver(event)"
+             ondragleave="handleDragLeave(event)"
+             ondrop="handleDrop(event)">
+
+          <!-- Native file picker: images only, JPG/PNG/WebP -->
+          <input type="file"
+                 id="file-input"
+                 accept="image/jpeg,image/png,image/webp"
+                 aria-hidden="true"
+                 onchange="handleFileSelected(this.files[0])">
+
+          <div class="upload-icon-wrap" aria-hidden="true">
+            <!-- Gallery / landscape icon -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+
+          <p class="upload-label">Seleziona dalla galleria</p>
+          <p class="upload-hint">JPG &nbsp;&middot;&nbsp; PNG &nbsp;&middot;&nbsp; WebP &nbsp;&middot;&nbsp; max 10 MB</p>
+
+          <div>
+            <span class="upload-cta-btn" aria-hidden="true">
+              <!-- Upload arrow icon -->
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Scegli foto
+            </span>
+          </div>
+        </div>
+        <!-- /upload zone -->
+
+        <!-- No error in this state -->
+        <div id="error-banner-empty" style="display:none;"></div>
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary" disabled>
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 2 — PREVIEW
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-preview" style="display:none;">
+
+        <!-- Upload zone with photo -->
+        <div class="upload-zone has-photo" id="upload-zone-preview">
+          <div class="photo-preview">
+
+            <!-- Placeholder image (SVG simulated food photo) -->
+            <svg id="preview-placeholder"
+                 width="100%" height="220" viewBox="0 0 400 220"
+                 preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="dishGrad" cx="45%" cy="48%" r="62%">
+                  <stop offset="0%" stop-color="#3D1820"/>
+                  <stop offset="100%" stop-color="#0E0508"/>
+                </radialGradient>
+                <radialGradient id="foodGrad" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#C47830"/>
+                  <stop offset="60%" stop-color="#8B4010"/>
+                  <stop offset="100%" stop-color="#4A1A06"/>
+                </radialGradient>
+              </defs>
+              <!-- Background -->
+              <rect width="400" height="220" fill="url(#dishGrad)"/>
+              <!-- Subtle linen texture lines -->
+              <line x1="0" y1="55" x2="400" y2="55" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <line x1="0" y1="110" x2="400" y2="110" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <line x1="0" y1="165" x2="400" y2="165" stroke="rgba(255,245,230,0.015)" stroke-width="1"/>
+              <!-- Plate -->
+              <ellipse cx="200" cy="115" rx="92" ry="76" fill="rgba(255,250,240,0.065)" stroke="rgba(255,250,240,0.13)" stroke-width="1.5"/>
+              <!-- Inner plate ring -->
+              <ellipse cx="200" cy="115" rx="80" ry="65" fill="none" stroke="rgba(255,250,240,0.055)" stroke-width="1"/>
+              <!-- Food: risotto/pasta base -->
+              <ellipse cx="200" cy="118" rx="60" ry="48" fill="url(#foodGrad)" opacity="0.9"/>
+              <!-- Food texture layers -->
+              <ellipse cx="197" cy="112" rx="42" ry="33" fill="rgba(200,120,50,0.35)"/>
+              <ellipse cx="202" cy="120" rx="28" ry="22" fill="rgba(160,80,30,0.45)"/>
+              <!-- Sauce drizzle -->
+              <path d="M175 108 Q190 95 210 105 Q225 112 215 125"
+                    stroke="rgba(180,60,20,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <!-- Herb garnish top -->
+              <ellipse cx="208" cy="88" rx="5" ry="9" fill="rgba(72,110,55,0.55)" transform="rotate(-25 208 88)"/>
+              <ellipse cx="192" cy="86" rx="4" ry="7" fill="rgba(72,110,55,0.48)" transform="rotate(18 192 86)"/>
+              <ellipse cx="218" cy="95" rx="3" ry="6" fill="rgba(72,110,55,0.4)" transform="rotate(-40 218 95)"/>
+              <!-- Plate rim shimmer -->
+              <path d="M114 120 Q130 68 200 62 Q270 57 286 120"
+                    stroke="rgba(255,245,230,0.07)" stroke-width="1.5" fill="none"/>
+              <!-- Caption -->
+              <text x="200" y="200" text-anchor="middle"
+                    font-family="Georgia,serif" font-size="11"
+                    fill="rgba(155,139,114,0.45)" font-style="italic">
+                risotto ai funghi porcini
+              </text>
+            </svg>
+
+            <!-- Real image (shown when user actually picks a file) -->
+            <img id="preview-img"
+                 src=""
+                 alt="Foto del piatto selezionata"
+                 style="display:none; position:absolute; inset:0; width:100%; height:220px; object-fit:cover;">
+
+            <!-- Remove button -->
+            <button class="photo-remove-btn"
+                    onclick="removePhoto()"
+                    aria-label="Rimuovi foto">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5"
+                   stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- File metadata bar -->
+          <div class="photo-meta">
+            <span class="photo-meta-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </span>
+            <div class="photo-meta-info">
+              <p class="photo-meta-name" id="preview-filename">risotto_porcini.jpg</p>
+              <p class="photo-meta-size" id="preview-filesize">2.4 MB &middot; JPG</p>
+            </div>
+            <span class="photo-meta-check" aria-label="File accettato">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <!-- /upload zone preview -->
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary">
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════
+           STATO 3 — ERRORE
+      ══════════════════════════════════════════════════════════════ -->
+      <div id="state-error" style="display:none;">
+
+        <!-- Upload zone in error state -->
+        <div class="upload-zone"
+             id="upload-zone-error"
+             role="button"
+             aria-label="Seleziona un'immagine dalla galleria"
+             tabindex="0"
+             style="border-color: rgba(192,57,43,0.5); background: rgba(192,57,43,0.04);">
+
+          <input type="file"
+                 id="file-input-error"
+                 accept="image/jpeg,image/png,image/webp"
+                 aria-hidden="true"
+                 onchange="handleFileSelectedError(this.files[0])">
+
+          <div class="upload-icon-wrap"
+               style="border-color: rgba(192,57,43,0.35); color: #E57368; opacity:0.9;"
+               aria-hidden="true">
+            <!-- Warning icon -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+
+          <p class="upload-label" style="color: var(--c-cream);">Seleziona dalla galleria</p>
+          <p class="upload-hint">JPG &nbsp;&middot;&nbsp; PNG &nbsp;&middot;&nbsp; WebP &nbsp;&middot;&nbsp; max 10 MB</p>
+
+          <div>
+            <span class="upload-cta-btn"
+                  style="border-color: rgba(192,57,43,0.6); color: #E57368;
+                         background: linear-gradient(135deg, rgba(192,57,43,0.12) 0%, rgba(192,57,43,0.05) 100%);"
+                  aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Scegli un altro file
+            </span>
+          </div>
+        </div>
+
+        <!-- Error banner -->
+        <div class="error-banner" role="alert" aria-live="polite">
+          <span class="error-banner-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </span>
+          <div class="error-banner-text">
+            <p class="error-banner-title">File troppo grande</p>
+            <p class="error-banner-body">Massimo 10 MB consentiti. Il file selezionato supera il limite (&ldquo;<span id="error-filename">foto_pranzo.jpg</span>&rdquo; &middot; <span id="error-filesize">14.3 MB</span>).</p>
+          </div>
+        </div>
+
+        <!-- Optional context -->
+        <p class="optional-label">Aggiungi contesto (opzionale)</p>
+        <textarea class="wine-input"
+                  rows="3"
+                  placeholder="Es. piatto piccante, servito con salsa al burro…"
+                  style="min-height:76px;"></textarea>
+
+        <div style="margin-top: var(--sp-20);">
+          <button class="btn-primary" disabled>
+            Scopri il vino <span style="margin-left:6px;opacity:0.7;">→</span>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /input-card -->
+
+    <!-- Trust line -->
+    <p class="footer-note" style="margin-top: var(--sp-16);">
+      Nessun account &middot; Nessun dato salvato &middot; Solo AI Sommelier
+    </p>
+
+    <div class="bottom-safe"></div>
+  </main>
+
+  <script>
+    /* ─── State management ────────────────────────────────────────── */
+    const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    const states = ['empty', 'preview', 'error'];
+
+    function switchState(targetState) {
+      // Update state panels
+      states.forEach(function(s) {
+        const panel = document.getElementById('state-' + s);
+        if (panel) panel.style.display = (s === targetState) ? '' : 'none';
+      });
+
+      // Update nav buttons
+      states.forEach(function(s) {
+        const btn = document.getElementById('btn-' + s);
+        if (btn) btn.classList.toggle('active', s === targetState);
+      });
+    }
+
+    /* ─── File picker: STATO VUOTO ─────────────────────────────────── */
+    function handleFileSelected(file) {
+      if (!file) return;
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        alert('Formato non supportato. Usa JPG, PNG o WebP.');
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        // Switch to error state with real file data
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+        document.getElementById('error-filename').textContent = file.name;
+        document.getElementById('error-filesize').textContent = sizeMB;
+        switchState('error');
+        // Update the nav to reflect this
+        document.getElementById('btn-error').click();
+        return;
+      }
+      // Valid file: show preview
+      const sizeLabel = formatFileSize(file.size);
+      const extLabel  = file.type.split('/')[1].toUpperCase();
+      document.getElementById('preview-filename').textContent = file.name;
+      document.getElementById('preview-filesize').textContent = sizeLabel + ' \u00B7 ' + extLabel;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('preview-img');
+        const placeholder = document.getElementById('preview-placeholder');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+
+      switchState('preview');
+      document.getElementById('btn-preview').classList.add('active');
+    }
+
+    /* ─── File picker: STATO ERRORE (retry) ─────────────────────── */
+    function handleFileSelectedError(file) {
+      if (!file) return;
+      handleFileSelected(file);
+    }
+
+    /* ─── Remove photo ────────────────────────────────────────────── */
+    function removePhoto() {
+      // Reset real image
+      const img = document.getElementById('preview-img');
+      const placeholder = document.getElementById('preview-placeholder');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (placeholder) { placeholder.style.display = ''; }
+
+      // Reset file inputs
+      const fi1 = document.getElementById('file-input');
+      const fi2 = document.getElementById('file-input-error');
+      if (fi1) fi1.value = '';
+      if (fi2) fi2.value = '';
+
+      switchState('empty');
+      document.getElementById('btn-empty').classList.add('active');
+    }
+
+    /* ─── Drag & drop on the empty upload zone ────────────────────── */
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.add('drag-over');
+    }
+    function handleDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+    function handleDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.remove('drag-over');
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) handleFileSelected(file);
+    }
+
+    /* ─── Keyboard accessibility for upload zone ──────────────────── */
+    document.addEventListener('DOMContentLoaded', function() {
+      var zone = document.getElementById('upload-zone-empty');
+      if (zone) {
+        zone.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var input = document.getElementById('file-input');
+            if (input) input.click();
+          }
+        });
+      }
+      var zoneErr = document.getElementById('upload-zone-error');
+      if (zoneErr) {
+        zoneErr.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            var input = document.getElementById('file-input-error');
+            if (input) input.click();
+          }
+        });
+      }
+    });
+
+    /* ─── Helper: format file size ────────────────────────────────── */
+    function formatFileSize(bytes) {
+      if (bytes >= 1024 * 1024) {
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+      return Math.round(bytes / 1024) + ' KB';
+    }
+  </script>
+</body>
+</html>
