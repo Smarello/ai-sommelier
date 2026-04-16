@@ -157,7 +157,7 @@ After implementing this story, the user can: toccare il pulsante fotocamera, sca
 
 #### US-006: Input testo
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 2 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
@@ -338,7 +338,7 @@ After implementing this story, the user can: aprire l'app su uno smartphone e in
 
 #### US-014: Card tipo vino + esempi grafici
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** TODO
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**

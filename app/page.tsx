@@ -3,6 +3,7 @@
 import { useState } from "react";
 import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
 import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
+import InputTesto from "@/components/InputPiatto/InputTesto";
 
 type InputTab = "galleria" | "fotocamera";
 
@@ -48,6 +49,7 @@ function CameraTabIcon() {
 export default function Home() {
   const [activeTab, setActiveTab] = useState<InputTab>("fotocamera");
   const [activeFile, setActiveFile] = useState<File | null>(null);
+  const [testoInput, setTestoInput] = useState<string>("");
 
   function handleTabChange(tab: InputTab) {
     if (tab !== activeTab) {
@@ -184,33 +186,15 @@ export default function Home() {
             <ScattoFotocamera onFileChange={setActiveFile} />
           )}
 
-          {/* Optional context textarea */}
-          <p style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.2em", textTransform: "uppercase", color: "#9B8B72", margin: "16px 0 8px" }}>
-            Aggiungi contesto (opzionale)
-          </p>
-          <textarea
-            rows={3}
-            placeholder="Es. piatto piccante, servito con salsa al burro…"
-            style={{
-              width: "100%",
-              background: "rgba(13,4,9,0.45)",
-              border: "1px solid rgba(196,152,67,0.22)",
-              borderRadius: 10,
-              color: "#EDE0C4",
-              fontFamily: "-apple-system, system-ui, sans-serif",
-              fontSize: 15,
-              lineHeight: 1.65,
-              padding: "12px 16px",
-              resize: "none",
-              outline: "none",
-              minHeight: 76,
-            }}
-          />
+          {/* Text input */}
+          <div style={{ marginTop: 16 }}>
+            <InputTesto onTestoChange={setTestoInput} />
+          </div>
 
           <div style={{ marginTop: 20 }}>
             <button
               type="button"
-              disabled={!activeFile}
+              disabled={!activeFile && testoInput.trim() === ""}
               style={{
                 display: "block",
                 width: "100%",
@@ -224,8 +208,8 @@ export default function Home() {
                 textTransform: "uppercase",
                 border: "none",
                 borderRadius: 999,
-                cursor: activeFile ? "pointer" : "not-allowed",
-                opacity: activeFile ? 1 : 0.35,
+                cursor: activeFile || testoInput.trim() !== "" ? "pointer" : "not-allowed",
+                opacity: activeFile || testoInput.trim() !== "" ? 1 : 0.35,
                 textAlign: "center",
               }}
             >
