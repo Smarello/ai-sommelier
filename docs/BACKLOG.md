@@ -177,7 +177,7 @@ After implementing this story, the user can: digitare "risotto al tartufo nero" 
 
 #### US-007: Input vocale
 
-**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** REVIEW
+**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**

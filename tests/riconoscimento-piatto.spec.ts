@@ -1,17 +1,5 @@
 import { test, expect } from "@playwright/test";
-
-const VALID_JPG_SMALL = {
-  name: "piatto_test.jpg",
-  mimeType: "image/jpeg" as const,
-  buffer: Buffer.from(
-    "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0a" +
-    "HBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIy" +
-    "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEB" +
-    "AxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAA" +
-    "AAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJVP/9k=",
-    "base64"
-  ),
-};
+import { VALID_PNG_REAL } from "./fixtures/image-reale";
 
 test.describe("US-010: Riconoscimento piatto con confidence score", () => {
   test("POST con testo → piatto_riconosciuto non vuoto e confidence intero [0, 100]", async ({ request }) => {
@@ -42,9 +30,9 @@ test.describe("US-010: Riconoscimento piatto con confidence score", () => {
     const response = await request.post("/api/analizza", {
       multipart: {
         image: {
-          name: VALID_JPG_SMALL.name,
-          mimeType: VALID_JPG_SMALL.mimeType,
-          buffer: VALID_JPG_SMALL.buffer,
+          name: VALID_PNG_REAL.name,
+          mimeType: VALID_PNG_REAL.mimeType,
+          buffer: VALID_PNG_REAL.buffer,
         },
       },
     });

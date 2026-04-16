@@ -1,27 +1,43 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 interface Props {
+  value: string;
   onTestoChange: (testo: string) => void;
+  rightAddon?: ReactNode;
 }
 
-export default function InputTesto({ onTestoChange }: Props) {
+export default function InputTesto({ value, onTestoChange, rightAddon }: Props) {
   return (
     <div>
-      <p
+      <div
         style={{
-          fontSize: 10,
-          fontWeight: 500,
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
-          color: "#9B8B72",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
           marginBottom: 8,
         }}
       >
-        Descrivi il piatto
-      </p>
+        <p
+          style={{
+            fontSize: 10,
+            fontWeight: 500,
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "#9B8B72",
+            margin: 0,
+          }}
+        >
+          Descrivi il piatto
+        </p>
+        {rightAddon}
+      </div>
       <textarea
         rows={3}
         placeholder="Descrivi il tuo piatto… (es. risotto ai funghi porcini)"
+        value={value}
         onChange={(e) => onTestoChange(e.target.value)}
         style={{
           width: "100%",

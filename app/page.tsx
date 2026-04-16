@@ -6,6 +6,7 @@ import { setAnalisiInput } from "@/lib/analisiStore";
 import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
 import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
 import InputTesto from "@/components/InputPiatto/InputTesto";
+import InputVocale from "@/components/InputPiatto/InputVocale";
 
 type InputTab = "galleria" | "fotocamera";
 
@@ -197,7 +198,11 @@ export default function Home() {
 
           {/* Text input */}
           <div style={{ marginTop: 16 }}>
-            <InputTesto onTestoChange={setTestoInput} />
+            <InputTesto
+              value={testoInput}
+              onTestoChange={setTestoInput}
+              rightAddon={<InputVocale onTranscript={setTestoInput} />}
+            />
           </div>
 
           <div style={{ marginTop: 20 }}>
