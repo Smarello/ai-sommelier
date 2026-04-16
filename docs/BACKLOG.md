@@ -45,7 +45,7 @@
 
 #### US-001: Setup progetto Next.js con TypeScript e Tailwind
 
-**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 3 | **Status:** TODO
+**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**
