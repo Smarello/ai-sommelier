@@ -12,7 +12,7 @@ export default defineConfig({
     trace: 'on-first-retry',
     video: 'on',
   },
-  outputDir: 'docs/test-results/US-004',
+  outputDir: process.env['TEST_STORY'] ? `docs/test-results/${process.env['TEST_STORY']}` : 'docs/test-results',
   projects: [
     {
       name: 'chromium',
