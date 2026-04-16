@@ -358,7 +358,7 @@ After implementing this story, the user can: ricevere il risultato e vedere imme
 
 #### US-015: Spiegazione semplice visibile immediatamente
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** US-014
 
 **Story**
