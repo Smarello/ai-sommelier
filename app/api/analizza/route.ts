@@ -54,26 +54,42 @@ export async function POST(request: NextRequest) {
   const text = hasText && typeof textField === 'string' ? textField.trim() : undefined;
 
   try {
-    const stream = await analizzaPiatto(imageBase64, imageType, text);
-    const reader = stream.getReader();
-    const decoder = new TextDecoder();
-    const chunks: string[] = [];
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value) chunks.push(decoder.decode(value, { stream: true }));
-    }
-    chunks.push(decoder.decode());
-    const rawJson = chunks.join('');
-
     let parsed: unknown;
-    try {
-      parsed = JSON.parse(rawJson);
-    } catch {
-      return new Response(
-        JSON.stringify({ error: 'Risposta AI non valida: JSON malformato.' }),
-        { status: 500, headers: { 'Content-Type': 'application/json' } }
-      );
+
+    const mockHeader = process.env.NODE_ENV !== 'production'
+      ? request.headers.get('x-test-mock-ai-response')
+      : null;
+
+    if (mockHeader !== null) {
+      try {
+        parsed = JSON.parse(mockHeader);
+      } catch {
+        return new Response(
+          JSON.stringify({ error: 'Header x-test-mock-ai-response non è JSON valido.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    } else {
+      const stream = await analizzaPiatto(imageBase64, imageType, text);
+      const reader = stream.getReader();
+      const decoder = new TextDecoder();
+      const chunks: string[] = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) chunks.push(decoder.decode(value, { stream: true }));
+      }
+      chunks.push(decoder.decode());
+      const rawJson = chunks.join('');
+
+      try {
+        parsed = JSON.parse(rawJson);
+      } catch {
+        return new Response(
+          JSON.stringify({ error: 'Risposta AI non valida: JSON malformato.' }),
+          { status: 500, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     if (typeof parsed !== 'object' || parsed === null || 'error' in parsed) {
@@ -86,6 +102,30 @@ export async function POST(request: NextRequest) {
     const data = parsed as RisultatoAbbinamento;
 
     data.confidence = Math.round(Math.max(0, Math.min(100, data.confidence)));
+
+    const tipoVinoValido = typeof data.tipo_vino === 'string' && data.tipo_vino.trim().length > 0;
+    const esempiValidi =
+      Array.isArray(data.esempi) &&
+      data.esempi.length >= 3 &&
+      data.esempi.every((e) => typeof e === 'string' && e.trim().length > 0);
+    const spiegazioniValide =
+      typeof data.spiegazione_semplice === 'string' && data.spiegazione_semplice.trim().length > 0 &&
+      typeof data.spiegazione_tecnica === 'string' && data.spiegazione_tecnica.trim().length > 0;
+
+    if (!tipoVinoValido || !esempiValidi || !spiegazioniValide) {
+      console.warn('[US-011] Validazione abbinamento fallita:', {
+        tipo_vino: data.tipo_vino,
+        esempi_length: Array.isArray(data.esempi) ? data.esempi.length : 'non array',
+        spiegazione_semplice_len: typeof data.spiegazione_semplice === 'string' ? data.spiegazione_semplice.length : 'mancante',
+        spiegazione_tecnica_len: typeof data.spiegazione_tecnica === 'string' ? data.spiegazione_tecnica.length : 'mancante',
+      });
+      return new Response(
+        JSON.stringify({
+          error: 'Risposta AI incompleta: tipo_vino, esempi (minimo 3), spiegazione_semplice e spiegazione_tecnica sono tutti obbligatori.',
+        }),
+        { status: 422, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
     return new Response(JSON.stringify(data), {
       headers: { 'Content-Type': 'application/json' },

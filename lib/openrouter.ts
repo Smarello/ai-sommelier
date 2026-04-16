@@ -14,10 +14,10 @@ Il JSON deve rispettare esattamente questa struttura:
   "piatto_riconosciuto": "nome completo del piatto in italiano (es. 'risotto ai funghi porcini', 'tagliata di manzo con rucola', 'spaghetti alle vongole')",
   "confidence": numero intero da 0 a 100 che indica quanto sei sicuro del riconoscimento,
   "avviso_indicativo": booleano true se confidence è inferiore a 70, altrimenti false,
-  "tipo_vino": "descrizione del tipo di vino consigliato (es. rosso strutturato, bianco fresco, rosato secco)",
-  "esempi": ["almeno 3 vini italiani specifici con produttore o denominazione"],
-  "spiegazione_semplice": "spiegazione dell'abbinamento in linguaggio semplice e accessibile",
-  "spiegazione_tecnica": "spiegazione tecnica dell'abbinamento per appassionati (tannini, acidità, struttura, ecc.)"
+  "tipo_vino": "una delle categorie esatte: 'Vino rosso', 'Vino bianco', 'Vino rosato', 'Bollicine', 'Vino dolce'",
+  "esempi": ["almeno 3 vini italiani con denominazione completa e indicazione DOC/DOCG dove applicabile (es. 'Barolo DOCG', 'Vermentino di Sardegna DOC', 'Brunello di Montalcino DOCG')"],
+  "spiegazione_semplice": "2-3 frasi in linguaggio quotidiano accessibile a tutti, senza usare termini tecnici enologici",
+  "spiegazione_tecnica": "3-5 frasi con caratteristiche organolettiche (corpo, struttura, profilo aromatico), motivazione dell'abbinamento gastronomico e riferimenti enologici per appassionati"
 }
 
 Regole per piatto_riconosciuto:
@@ -32,9 +32,28 @@ Regole per confidence (autovalutazione autonoma):
 - Confidence bassa (<50): piatto difficilmente identificabile (immagine non di cibo, testo troppo vago, ingredienti generici).
 - Il valore deve essere un numero intero (nessuna virgola decimale).
 
+Regole per tipo_vino:
+- Usa ESCLUSIVAMENTE una di queste categorie: "Vino rosso", "Vino bianco", "Vino rosato", "Bollicine", "Vino dolce".
+- Scegli la categoria in base all'abbinamento gastronomico corretto per il piatto riconosciuto.
+- Non inventare categorie diverse da quelle elencate.
+
+Regole per esempi:
+- Includi ALMENO 3 vini italiani con denominazione completa.
+- Indica DOC, DOCG o IGT dove applicabile (es. "Barolo DOCG", "Chianti Classico DOCG", "Vermentino di Sardegna DOC").
+- VIETATO suggerire vini non italiani. Tutti i vini devono essere italiani.
+- Ogni esempio deve essere una stringa non vuota con il nome completo del vino.
+
+Regole per spiegazione_semplice:
+- Scrivi 2-3 frasi brevi comprensibili a chi non conosce il vino.
+- VIETATO usare termini tecnici enologici come "tannini", "acidità", "persistenza aromatica", "struttura tannica", "note terziarie".
+- Usa un linguaggio quotidiano e accessibile (es. "questo vino ha un sapore morbido che si sposa bene con...").
+
+Regole per spiegazione_tecnica:
+- Scrivi 3-5 frasi per appassionati ed esperti.
+- Includi caratteristiche organolettiche (corpo, struttura, profilo aromatico), motivazione gastronomica dell'abbinamento e riferimenti enologici.
+- Qui puoi usare terminologia tecnica enologica appropriata.
+
 Regole generali:
-- Tutti i vini in "esempi" devono essere italiani (DOC, DOCG o IGT italiani).
-- "esempi" deve contenere almeno 3 vini.
 - "avviso_indicativo" deve essere true se e solo se "confidence" è minore di 70.
 - Non aggiungere mai testo fuori dal JSON.`;
 

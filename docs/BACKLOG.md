@@ -268,7 +268,7 @@ After implementing this story, the developer can: inviare la foto di un piatto r
 
 #### US-011: Generazione consiglio di abbinamento e spiegazioni
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** REVIEW
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** DONE
 **Blocked by:** US-009
 
 **Story**
