@@ -67,7 +67,7 @@ After implementing this story, the developer can: eseguire `npm run dev` e veder
 
 #### US-002: Configurazione ambiente OpenRouter
 
-**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 1 | **Status:** PLANNED
+**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 1 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
@@ -116,7 +116,7 @@ After implementing this story, the developer can: fare push su `main` e vedere i
 
 #### US-004: Upload foto da galleria
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** TODO
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**
