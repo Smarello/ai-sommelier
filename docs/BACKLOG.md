@@ -14,11 +14,11 @@
 | EP-000 | Project Foundation | 3 | 6 | Foundation |
 | EP-001 | Input del piatto | 5 | 13 | MVP |
 | EP-002 | Analisi AI e Abbinamento | 4 | 15 | MVP |
-| EP-003 | Presentazione del risultato | 7 | 20 | MVP |
+| EP-003 | Presentazione del risultato | 8 | 23 | MVP |
 
-**Total stories:** 19
-**Total story points:** 54
-**MVP stories:** 16 (48pt) — escludendo EP-000
+**Total stories:** 20
+**Total story points:** 57
+**MVP stories:** 17 (51pt) — escludendo EP-000
 
 ---
 
@@ -198,7 +198,7 @@ After implementing this story, the user can: toccare il pulsante microfono, dire
 
 #### US-008: Combinazione input foto + testo aggiuntivo
 
-**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** PLANNED
+**Epic:** EP-001 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** DONE
 **Blocked by:** US-004
 
 **Story**
@@ -459,6 +459,26 @@ After implementing this story, the user can: ricevere il risultato e trovare in 
 - [ ] Se è stato fornito testo (digitato o trascritto da voce): il testo è visibile verbatim nella sezione riepilogo
 - [ ] Se sono presenti sia foto che testo: entrambi sono mostrati nella stessa sezione
 - [ ] La sezione è visivamente distinta dal contenuto del risultato (es. sfondo diverso, separatore)
+
+#### US-020: Visualizzazione prominente del piatto riconosciuto con score di confidenza
+
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** TODO
+**Blocked by:** -
+
+**Story**
+As Marco o Giulia,
+I want vedere il piatto riconosciuto dall'AI come primo elemento della pagina risultato — di pari rilievo visivo al tipo di vino — con il punteggio di confidenza mostrato discretamente come percentuale vicino al nome del piatto,
+so that so esattamente per quale piatto ho ricevuto il consiglio e con quanta certezza l'AI lo ha identificato.
+
+**Demonstrates**
+After implementing this story, the user can: aprire la pagina risultato e leggere nell'ordine: "Risotto ai funghi porcini · 88%" (con la percentuale in testo secondario discreto) seguito immediatamente da "Vino rosso" con lo stesso peso visivo, poi esempi e spiegazioni.
+
+**Acceptance Criteria**
+- [ ] `piatto_riconosciuto` è il primo elemento visivo della pagina risultato, con font e dimensione equivalenti a quelli usati per `tipo_vino`
+- [ ] Il punteggio di confidenza (`confidence`) è visibile come percentuale (es. "88%") in prossimità del nome del piatto, con stile visivamente secondario rispetto al titolo (es. dimensione ridotta, colore attenuato)
+- [ ] `tipo_vino` segue immediatamente sotto `piatto_riconosciuto`, con lo stesso peso visivo
+- [ ] L'ordine di rendering della pagina risultato è: piatto riconosciuto + confidenza → tipo vino → esempi → spiegazione semplice → approfondimento
+- [ ] Il `BannerAvviso` (US-017) rimane sopra tutti gli altri elementi quando `avviso_indicativo === true`
 
 ---
 

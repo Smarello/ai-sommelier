@@ -202,6 +202,7 @@ export default function Home() {
               value={testoInput}
               onTestoChange={setTestoInput}
               rightAddon={<InputVocale onTranscript={setTestoInput} />}
+              hasFile={activeFile !== null}
             />
           </div>
 

@@ -6,9 +6,15 @@ interface Props {
   value: string;
   onTestoChange: (testo: string) => void;
   rightAddon?: ReactNode;
+  hasFile?: boolean;
 }
 
-export default function InputTesto({ value, onTestoChange, rightAddon }: Props) {
+export default function InputTesto({ value, onTestoChange, rightAddon, hasFile = false }: Props) {
+  const label = hasFile ? "Aggiungi contesto" : "Descrivi il piatto";
+  const placeholder = hasFile
+    ? "Cottura, ingredienti principali, occasione…"
+    : "Descrivi il tuo piatto… (es. risotto ai funghi porcini)";
+
   return (
     <div>
       <div
@@ -30,13 +36,13 @@ export default function InputTesto({ value, onTestoChange, rightAddon }: Props) 
             margin: 0,
           }}
         >
-          Descrivi il piatto
+          {label}
         </p>
         {rightAddon}
       </div>
       <textarea
         rows={3}
-        placeholder="Descrivi il tuo piatto… (es. risotto ai funghi porcini)"
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onTestoChange(e.target.value)}
         style={{
