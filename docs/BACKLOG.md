@@ -290,7 +290,7 @@ After implementing this story, the user can: ricevere una risposta completa con 
 
 #### US-012: Gestione confidenza bassa
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 2 | **Status:** REVIEW
 **Blocked by:** US-010
 
 **Story**
@@ -378,7 +378,7 @@ After implementing this story, the user can: scorrere la pagina risultato e trov
 
 #### US-016: Accordion "Approfondisci" con spiegazione tecnica
 
-**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** US-015
 
 **Story**
