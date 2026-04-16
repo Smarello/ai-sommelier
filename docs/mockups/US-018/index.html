@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>US-018 · Streaming progressivo — AiSommelier</title>
+  <link rel="stylesheet" href="../wine-sommelier/shared.css">
+  <style>
+
+    /* ══════════════════════════════════════════════════════════════
+       LAYOUT PROTOTIPO — switcher degli stati
+    ══════════════════════════════════════════════════════════════ */
+
+    body { overflow-x: hidden; }
+
+    /* Switcher stati — solo prototipo */
+    .state-switcher {
+      position: fixed;
+      bottom: var(--sp-20);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: var(--sp-8);
+      background: rgba(13,4,9,0.92);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      padding: var(--sp-8) var(--sp-12);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+    .state-btn {
+      padding: 6px 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .state-btn.active {
+      background: rgba(196,152,67,0.14);
+      border-color: var(--c-gold);
+      color: var(--c-gold);
+    }
+    .state-btn:hover:not(.active) {
+      border-color: var(--c-border-hi);
+      color: var(--c-cream);
+    }
+
+    /* Pannello stato — singolo schermo centrato mobile-first */
+    .state-panel {
+      display: none;
+      min-height: 100vh;
+    }
+    .state-panel.active { display: block; }
+
+    /* ══════════════════════════════════════════════════════════════
+       NAVBAR CONDIVISA
+    ══════════════════════════════════════════════════════════════ */
+
+    .result-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-16) var(--sp-24);
+      border-bottom: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CONTENUTO PRINCIPALE
+    ══════════════════════════════════════════════════════════════ */
+
+    .result-body {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: var(--sp-32) var(--sp-20) 120px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       INDICATORE STREAMING
+    ══════════════════════════════════════════════════════════════ */
+
+    .streaming-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      padding: 5px var(--sp-16);
+      border: 1px solid rgba(196,152,67,0.28);
+      border-radius: var(--r-full);
+      margin-bottom: var(--sp-28);
+      background: rgba(196,152,67,0.06);
+    }
+    .dot-pulse { display: flex; gap: 4px; align-items: center; }
+    .dot-pulse span {
+      width: 4px; height: 4px;
+      background: var(--c-gold);
+      border-radius: 50%;
+      animation: dot-bounce 1.2s infinite;
+    }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dot-bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; }
+      40%           { transform: scale(1);   opacity: 1; }
+    }
+
+    /* Versione statica — nessuna animazione per stati non-loading */
+    .streaming-pill.done {
+      color: var(--c-sage);
+      border-color: rgba(106,138,106,0.3);
+      background: rgba(106,138,106,0.06);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SKELETON LOADING
+    ══════════════════════════════════════════════════════════════ */
+
+    .sk-hero-eyebrow {
+      height: 12px;
+      width: 140px;
+      margin: 0 auto var(--sp-16);
+    }
+    .sk-hero-title {
+      height: 68px;
+      width: 200px;
+      margin: 0 auto var(--sp-12);
+      border-radius: var(--r-md);
+    }
+    .sk-hero-sub {
+      height: 14px;
+      width: 120px;
+      margin: 0 auto;
+    }
+
+    .sk-section-label {
+      height: 10px;
+      width: 100px;
+      margin-bottom: var(--sp-12);
+    }
+
+    .sk-card-primary {
+      height: 130px;
+      width: 100%;
+      border-radius: var(--r-lg);
+      margin-bottom: var(--sp-12);
+    }
+    .sk-alts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-12);
+      margin-bottom: var(--sp-32);
+    }
+    .sk-alt-card {
+      height: 88px;
+      border-radius: var(--r-md);
+    }
+
+    .sk-explanation-line {
+      height: 16px;
+      border-radius: var(--r-sm);
+      margin-bottom: var(--sp-12);
+    }
+    .sk-explanation-line:last-child { width: 65%; }
+
+    .sk-accordion {
+      height: 48px;
+      border-radius: var(--r-md);
+      opacity: 0.4;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       HERO VINO — usato da tutti gli stati rivelati
+    ══════════════════════════════════════════════════════════════ */
+
+    .wine-hero-wrap { margin-bottom: var(--sp-24); }
+
+    .wine-hero-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      margin-bottom: var(--sp-8);
+      text-align: center;
+    }
+    .wine-hero-title {
+      font-family: var(--ff-display);
+      font-size: clamp(52px, 14vw, 72px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+    .wine-hero-sub {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-muted);
+      margin-top: var(--sp-8);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    /* Glass icon */
+    .wine-glass-icon {
+      display: block;
+      margin: var(--sp-8) auto;
+      opacity: 0.42;
+    }
+
+    /* Ornament */
+    .orn-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: var(--sp-20) 0 var(--sp-28);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SECTION LABEL
+    ══════════════════════════════════════════════════════════════ */
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-12);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       WINE CARDS
+    ══════════════════════════════════════════════════════════════ */
+
+    .wine-cards-section { margin-bottom: var(--sp-32); }
+
+    .wine-card-primary {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--r-lg);
+      border: 1px solid rgba(196,152,67,0.42);
+      background: linear-gradient(135deg, #2A0D1E 0%, #1A0811 55%, #220B1A 100%);
+      padding: var(--sp-24) var(--sp-24) var(--sp-20);
+      margin-bottom: var(--sp-12);
+    }
+    .wine-card-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--c-gold), transparent);
+    }
+    .wine-card-primary::after {
+      content: '01';
+      position: absolute;
+      bottom: -12px; right: 16px;
+      font-family: var(--ff-display);
+      font-size: 100px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.06);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .wine-primary-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: var(--r-full);
+      padding: 3px 10px;
+      margin-bottom: var(--sp-16);
+    }
+    .wine-primary-name {
+      font-family: var(--ff-display);
+      font-size: clamp(26px, 6vw, 32px);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.1;
+      margin-bottom: var(--sp-4);
+    }
+    .wine-primary-appellation {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+    .wine-primary-appellation span {
+      display: inline-block;
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-sm);
+      padding: 1px 6px;
+      font-size: 9px;
+      color: var(--c-gold);
+      margin-right: 6px;
+      letter-spacing: 0.1em;
+    }
+    .wine-primary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-8);
+    }
+    .wine-tag {
+      padding: 3px 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-full);
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .wine-alts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-12);
+    }
+    .wine-card-alt {
+      position: relative;
+      border-radius: var(--r-md);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      padding: var(--sp-16) var(--sp-16) var(--sp-12);
+      overflow: hidden;
+    }
+    .wine-card-alt::after {
+      content: attr(data-num);
+      position: absolute;
+      bottom: -8px; right: 10px;
+      font-family: var(--ff-display);
+      font-size: 64px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.055);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .wine-alt-num {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: rgba(196,152,67,0.5);
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-name {
+      font-family: var(--ff-display);
+      font-size: 17px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.2;
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-appellation {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.7;
+    }
+    .wine-alt-appellation .denom {
+      display: inline-block;
+      background: rgba(196,152,67,0.1);
+      border: 1px solid rgba(196,152,67,0.2);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 8px;
+      color: rgba(196,152,67,0.7);
+      margin-right: 5px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       EXPLANATION
+    ══════════════════════════════════════════════════════════════ */
+
+    .explanation-section { margin-bottom: var(--sp-24); }
+    .explanation {
+      font-family: var(--ff-display);
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--c-cream);
+    }
+
+    /* Cursore di battitura per testo in arrivo dallo stream */
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--c-gold);
+      margin-left: 3px;
+      vertical-align: text-bottom;
+      border-radius: 1px;
+      animation: cursor-blink 0.9s step-end infinite;
+    }
+    @keyframes cursor-blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ACCORDION TECNICO
+    ══════════════════════════════════════════════════════════════ */
+
+    .accordion-short { border-top: 1px solid var(--c-border); margin-bottom: var(--sp-32); }
+    .accordion-short-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: var(--sp-16) 0;
+      background: none;
+      border: none;
+      color: var(--c-gold);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+    .accordion-short-btn svg { transition: transform 0.3s; flex-shrink: 0; }
+    .accordion-short-btn.open svg { transform: rotate(180deg); }
+    .accordion-short-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .accordion-short-body.open { max-height: 300px; }
+    .accordion-short-body p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--c-muted);
+      padding-bottom: var(--sp-20);
+    }
+
+    /* Skeleton per sezione tecnica ancora in caricamento */
+    .sk-accordion-body {
+      padding: var(--sp-8) 0 var(--sp-20);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-10);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SEZIONE TECNICA — PARZIALE (skeleton inline)
+    ══════════════════════════════════════════════════════════════ */
+
+    .still-loading-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+      padding: var(--sp-12) 0;
+    }
+    .still-loading-row .dot-pulse span { background: var(--c-muted); }
+    .still-loading-text {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.55;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       FADE-IN ANIMATION — sezioni che appaiono
+    ══════════════════════════════════════════════════════════════ */
+
+    .reveal {
+      animation: reveal-in 0.45s ease both;
+    }
+    @keyframes reveal-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ERROR STATE
+    ══════════════════════════════════════════════════════════════ */
+
+    .error-card {
+      margin-top: var(--sp-40);
+      border: 1px solid rgba(122,30,63,0.5);
+      border-radius: var(--r-lg);
+      background: linear-gradient(135deg, rgba(122,30,63,0.12) 0%, rgba(34,9,26,0.4) 100%);
+      padding: var(--sp-32) var(--sp-24);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .error-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--c-merlot), transparent);
+    }
+
+    .error-icon-wrap {
+      width: 56px; height: 56px;
+      margin: 0 auto var(--sp-20);
+      border: 1px solid rgba(122,30,63,0.45);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-merlot);
+      background: rgba(122,30,63,0.1);
+    }
+    .error-title {
+      font-family: var(--ff-display);
+      font-size: 22px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-cream);
+      margin-bottom: var(--sp-12);
+    }
+    .error-message {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-8);
+    }
+    .error-detail {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(155,139,114,0.45);
+      font-style: italic;
+      margin-bottom: var(--sp-32);
+    }
+
+    /* Pulsante Riprova */
+    .btn-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      padding: var(--sp-12) var(--sp-32);
+      background: linear-gradient(135deg, #7A1E3F 0%, #5C1930 100%);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--r-full);
+      transition: opacity 0.2s, transform 0.15s;
+      margin-bottom: var(--sp-16);
+    }
+    .btn-retry:hover  { opacity: 0.85; transform: translateY(-1px); }
+    .btn-retry:active { transform: translateY(0); }
+
+    /* Link secondario errore */
+    .error-secondary-link {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.5;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .error-secondary-link:hover { opacity: 1; color: var(--c-cream); }
+
+    /* Codice errore tecnico */
+    .error-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-8);
+      margin-top: var(--sp-24);
+      padding-top: var(--sp-20);
+      border-top: 1px solid rgba(122,30,63,0.2);
+    }
+    .error-code-badge {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(122,30,63,0.6);
+      background: rgba(122,30,63,0.08);
+      border: 1px solid rgba(122,30,63,0.2);
+      border-radius: var(--r-sm);
+      padding: 2px 8px;
+    }
+    .error-code-text {
+      font-size: 10px;
+      color: rgba(155,139,114,0.35);
+      font-family: monospace;
+      letter-spacing: 0.05em;
+    }
+
+    /* CTA finale */
+    .cta-section {
+      margin-top: var(--sp-32);
+      padding-top: var(--sp-24);
+      border-top: 1px solid var(--c-border);
+      text-align: center;
+    }
+    .cta-section p {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+
+    /* Variabili extra */
+    :root {
+      --sp-10: 10px;
+      --sp-28: 28px;
+      --c-sage: #6A8A6A;
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SWITCHER STATI (solo prototipo)
+══════════════════════════════════════════════════════════════════ -->
+<div class="state-switcher" role="navigation" aria-label="Seleziona stato">
+  <button class="state-btn active" onclick="showState('skeleton')" id="btn-skeleton">1 · Skeleton</button>
+  <button class="state-btn"        onclick="showState('partial')"  id="btn-partial">2 · Parziale</button>
+  <button class="state-btn"        onclick="showState('complete')" id="btn-complete">3 · Completo</button>
+  <button class="state-btn"        onclick="showState('error')"    id="btn-error">4 · Errore</button>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     STATO 1 — SKELETON LOADING
+     La richiesta è partita. Nessun dato ancora disponibile.
+══════════════════════════════════════════════════════════════════ -->
+<div class="state-panel active" id="state-skeleton">
+
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="../wine-sommelier/index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Annulla
+    </a>
+    <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+      <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+    </div>
+    <div style="width:60px;"></div>
+  </nav>
+
+  <div class="result-body">
+
+    <!-- Indicatore streaming attivo -->
+    <div class="streaming-pill" role="status" aria-live="polite">
+      <div class="dot-pulse" aria-hidden="true"><span></span><span></span><span></span></div>
+      Analisi in corso…
+    </div>
+
+    <!-- Skeleton: hero tipo vino -->
+    <div class="wine-hero-wrap" aria-hidden="true">
+      <div class="shimmer sk-hero-eyebrow"></div>
+      <div style="height:var(--sp-8);"></div>
+      <!-- Glass icon placeholder -->
+      <div class="shimmer" style="width:36px;height:56px;margin:var(--sp-8) auto;border-radius:var(--r-sm);"></div>
+      <div class="shimmer sk-hero-title"></div>
+      <div style="height:var(--sp-8);"></div>
+      <div class="shimmer sk-hero-sub"></div>
+    </div>
+
+    <!-- Skeleton: divider -->
+    <div style="height:1px;background:rgba(196,152,67,0.1);margin:var(--sp-20) 0 var(--sp-28);"></div>
+
+    <!-- Skeleton: sezione vini consigliati -->
+    <div class="wine-cards-section" aria-hidden="true">
+      <div class="shimmer sk-section-label"></div>
+      <div class="shimmer sk-card-primary"></div>
+      <div class="sk-alts-grid">
+        <div class="shimmer sk-alt-card"></div>
+        <div class="shimmer sk-alt-card"></div>
+      </div>
+    </div>
+
+    <!-- Skeleton: spiegazione -->
+    <div class="explanation-section" aria-hidden="true">
+      <div class="shimmer sk-section-label" style="width:140px;"></div>
+      <div class="shimmer sk-explanation-line" style="width:100%;"></div>
+      <div class="shimmer sk-explanation-line" style="width:92%;"></div>
+      <div class="shimmer sk-explanation-line" style="width:78%;"></div>
+      <div class="shimmer sk-explanation-line"></div>
+    </div>
+
+    <!-- Skeleton: sezione tecnica -->
+    <div class="accordion-short" aria-hidden="true">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-16) 0;opacity:0.3;">
+        <div class="shimmer" style="height:10px;width:120px;border-radius:var(--r-sm);"></div>
+        <div class="shimmer" style="height:14px;width:14px;border-radius:50%;"></div>
+      </div>
+    </div>
+
+  </div><!-- /result-body -->
+</div><!-- /state-skeleton -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     STATO 2 — PARZIALE
+     Tipo vino + esempi disponibili. Spiegazione in arrivo.
+     Sezione tecnica ancora non disponibile.
+══════════════════════════════════════════════════════════════════ -->
+<div class="state-panel" id="state-partial">
+
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="../wine-sommelier/index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Annulla
+    </a>
+    <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+      <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+    </div>
+    <div style="width:60px;"></div>
+  </nav>
+
+  <div class="result-body">
+
+    <!-- Indicatore streaming ancora attivo -->
+    <div class="streaming-pill" role="status" aria-live="polite">
+      <div class="dot-pulse" aria-hidden="true"><span></span><span></span><span></span></div>
+      Elaborazione…
+    </div>
+
+    <!-- Tipo vino: RIVELATO -->
+    <div class="wine-hero-wrap reveal">
+      <p class="wine-hero-eyebrow">Consiglio dell'AI Sommelier</p>
+
+      <svg class="wine-glass-icon" width="36" height="60" viewBox="0 0 36 60" fill="none">
+        <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+              stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+        <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+              fill="rgba(92,25,48,0.22)"/>
+        <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+      </svg>
+
+      <h1 class="wine-hero-title">Vino Bianco</h1>
+      <p class="wine-hero-sub">secco &nbsp;·&nbsp; minerale &nbsp;·&nbsp; fresco</p>
+    </div>
+
+    <!-- Ornament -->
+    <div class="orn-divider">
+      <svg width="48" height="10" viewBox="0 0 48 10">
+        <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+        <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.45)"/>
+        <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Vini consigliati: RIVELATI -->
+    <section class="wine-cards-section reveal" style="animation-delay:0.1s;" aria-labelledby="wines-lbl-p">
+      <p class="section-label" id="wines-lbl-p">Vini consigliati</p>
+
+      <div class="wine-card-primary">
+        <p class="wine-primary-badge">★&nbsp; Scelta consigliata</p>
+        <h2 class="wine-primary-name">Vermentino<br>di Sardegna</h2>
+        <p class="wine-primary-appellation"><span>DOC</span>Sardegna &nbsp;·&nbsp; vino bianco fermo</p>
+        <div class="wine-primary-tags">
+          <span class="wine-tag">minerale</span>
+          <span class="wine-tag">salino</span>
+          <span class="wine-tag">agrumi</span>
+          <span class="wine-tag">mandorla</span>
+        </div>
+      </div>
+
+      <div class="wine-alts-grid">
+        <div class="wine-card-alt" data-num="02">
+          <p class="wine-alt-num">02</p>
+          <h3 class="wine-alt-name">Greco di Tufo</h3>
+          <p class="wine-alt-appellation"><span class="denom">DOCG</span>Campania</p>
+        </div>
+        <div class="wine-card-alt" data-num="03">
+          <p class="wine-alt-num">03</p>
+          <h3 class="wine-alt-name">Vernaccia di San Gimignano</h3>
+          <p class="wine-alt-appellation"><span class="denom">DOCG</span>Toscana</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spiegazione: IN ARRIVO (testo parziale con cursore) -->
+    <section class="explanation-section" aria-labelledby="expl-lbl-p" aria-live="polite">
+      <p class="section-label" id="expl-lbl-p">Perché questo vino</p>
+      <p class="explanation reveal" style="animation-delay:0.2s;">
+        Il branzino al forno ha carni delicate con un
+        sapore marino pulito. Un bianco secco e minerale
+        esalta questi profumi<span class="typing-cursor" aria-hidden="true"></span>
+      </p>
+    </section>
+
+    <!-- Sezione tecnica: ANCORA IN CARICAMENTO -->
+    <div class="accordion-short">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-16) 0;">
+        <span style="font-size:11px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:rgba(155,139,114,0.4);">Approfondisci</span>
+        <div class="still-loading-row" style="padding:0;">
+          <div class="dot-pulse" aria-hidden="true">
+            <span style="background:var(--c-muted);opacity:0.4;"></span>
+            <span style="background:var(--c-muted);opacity:0.4;"></span>
+            <span style="background:var(--c-muted);opacity:0.4;"></span>
+          </div>
+          <span class="still-loading-text" aria-live="polite">in arrivo</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /result-body -->
+</div><!-- /state-partial -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     STATO 3 — COMPLETO
+     Tutte le sezioni visibili. Streaming concluso.
+══════════════════════════════════════════════════════════════════ -->
+<div class="state-panel" id="state-complete">
+
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="../wine-sommelier/index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Nuovo piatto
+    </a>
+    <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+      <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+    </div>
+    <div style="width:60px;"></div>
+  </nav>
+
+  <div class="result-body">
+
+    <!-- Indicatore streaming: CONCLUSO -->
+    <div class="streaming-pill done" role="status">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      Analisi completata
+    </div>
+
+    <!-- Tipo vino -->
+    <div class="wine-hero-wrap">
+      <p class="wine-hero-eyebrow">Consiglio dell'AI Sommelier</p>
+
+      <svg class="wine-glass-icon" width="36" height="60" viewBox="0 0 36 60" fill="none">
+        <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+              stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+        <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+              fill="rgba(92,25,48,0.22)"/>
+        <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+      </svg>
+
+      <h1 class="wine-hero-title">Vino Bianco</h1>
+      <p class="wine-hero-sub">secco &nbsp;·&nbsp; minerale &nbsp;·&nbsp; fresco</p>
+    </div>
+
+    <!-- Ornament -->
+    <div class="orn-divider">
+      <svg width="48" height="10" viewBox="0 0 48 10">
+        <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+        <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.45)"/>
+        <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Vini consigliati -->
+    <section class="wine-cards-section" aria-labelledby="wines-lbl-c">
+      <p class="section-label" id="wines-lbl-c">Vini consigliati</p>
+
+      <div class="wine-card-primary">
+        <p class="wine-primary-badge">★&nbsp; Scelta consigliata</p>
+        <h2 class="wine-primary-name">Vermentino<br>di Sardegna</h2>
+        <p class="wine-primary-appellation"><span>DOC</span>Sardegna &nbsp;·&nbsp; vino bianco fermo</p>
+        <div class="wine-primary-tags">
+          <span class="wine-tag">minerale</span>
+          <span class="wine-tag">salino</span>
+          <span class="wine-tag">agrumi</span>
+          <span class="wine-tag">mandorla</span>
+        </div>
+      </div>
+
+      <div class="wine-alts-grid">
+        <div class="wine-card-alt" data-num="02">
+          <p class="wine-alt-num">02</p>
+          <h3 class="wine-alt-name">Greco di Tufo</h3>
+          <p class="wine-alt-appellation"><span class="denom">DOCG</span>Campania</p>
+        </div>
+        <div class="wine-card-alt" data-num="03">
+          <p class="wine-alt-num">03</p>
+          <h3 class="wine-alt-name">Vernaccia di San Gimignano</h3>
+          <p class="wine-alt-appellation"><span class="denom">DOCG</span>Toscana</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spiegazione: COMPLETA -->
+    <section class="explanation-section" aria-labelledby="expl-lbl-c">
+      <p class="section-label" id="expl-lbl-c">Perché questo vino</p>
+      <p class="explanation">
+        Il branzino al forno ha carni delicate con un
+        sapore marino pulito. Un bianco secco e minerale
+        esalta questi profumi senza sovrastarli&thinsp;—
+        lasciando il pesce protagonista del piatto.
+      </p>
+    </section>
+
+    <!-- Sezione tecnica: COMPLETA e aperta -->
+    <div class="accordion-short">
+      <button class="accordion-short-btn open" aria-expanded="true" aria-controls="acc-body-c" onclick="toggleAccordion('acc-body-c', this)">
+        <span>Approfondisci</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="accordion-short-body open" id="acc-body-c">
+        <p>
+          Il Vermentino sardo porta note salmastre e di macchia mediterranea
+          che rispecchiano l'origine marina del pesce. La sua acidità media
+          (pH ~3.3) bilancia i grassi della cottura al forno, mentre la vena
+          ammandorlata finale si armonizza con le patate.
+          <strong style="color:var(--c-cream);">Servire a 10–12 °C.</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <p>Pronto per un altro abbinamento?</p>
+      <a href="../wine-sommelier/index.html" class="btn-primary">Nuovo abbinamento</a>
+    </div>
+
+    <div class="bottom-safe"></div>
+  </div><!-- /result-body -->
+</div><!-- /state-complete -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     STATO 4 — ERRORE
+     Errore di rete o timeout. Messaggio + Riprova.
+══════════════════════════════════════════════════════════════════ -->
+<div class="state-panel" id="state-error">
+
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="../wine-sommelier/index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Torna indietro
+    </a>
+    <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+      <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+    </div>
+    <div style="width:60px;"></div>
+  </nav>
+
+  <div class="result-body">
+
+    <!-- Card errore -->
+    <div class="error-card reveal" role="alert" aria-live="assertive">
+
+      <!-- Icona errore -->
+      <div class="error-icon-wrap" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+
+      <h1 class="error-title">Qualcosa è andato storto</h1>
+
+      <p class="error-message">
+        Non è stato possibile completare l'analisi. La connessione
+        è stata interrotta o il server non ha risposto in tempo.
+      </p>
+      <p class="error-detail">Timeout dopo 30 secondi</p>
+
+      <!-- CTA principale: Riprova -->
+      <button class="btn-retry" onclick="simulateRetry()" aria-label="Riprova l'analisi">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Riprova
+      </button>
+
+      <!-- Link secondario: torna alla home -->
+      <a href="../wine-sommelier/index.html" class="error-secondary-link">
+        Cambia piatto e riprova
+      </a>
+
+      <!-- Codice errore tecnico -->
+      <div class="error-code-row">
+        <span class="error-code-badge">Errore</span>
+        <span class="error-code-text">STREAM_TIMEOUT · 504</span>
+      </div>
+
+    </div>
+
+    <!-- Suggerimento alternativo -->
+    <div style="text-align:center;margin-top:var(--sp-32);">
+      <p style="font-family:var(--ff-display);font-style:italic;font-size:15px;color:var(--c-muted);margin-bottom:var(--sp-12);">
+        Oppure prova con un input diverso
+      </p>
+      <a href="../wine-sommelier/index.html" class="btn-ghost" style="display:inline-flex;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        Nuovo piatto
+      </a>
+    </div>
+
+    <div class="bottom-safe"></div>
+  </div><!-- /result-body -->
+</div><!-- /state-error -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SCRIPT PROTOTIPO
+══════════════════════════════════════════════════════════════════ -->
+<script>
+  /* Navigazione stati */
+  function showState(name) {
+    document.querySelectorAll('.state-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+
+    const panel = document.getElementById('state-' + name);
+    const btn   = document.getElementById('btn-' + name);
+    if (panel) panel.classList.add('active');
+    if (btn)   btn.classList.add('active');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* Accordion generico */
+  function toggleAccordion(bodyId, btnEl) {
+    const body = document.getElementById(bodyId);
+    if (!body || !btnEl) return;
+    const isOpen = body.classList.toggle('open');
+    btnEl.classList.toggle('open', isOpen);
+    btnEl.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  /* Simulazione "Riprova" — torna allo skeleton */
+  function simulateRetry() {
+    showState('skeleton');
+
+    /* Simula la progressione automatica degli stati */
+    setTimeout(() => showState('partial'),   2200);
+    setTimeout(() => showState('complete'),  4200);
+  }
+</script>
+
+</body>
+</html>

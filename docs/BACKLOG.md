@@ -268,7 +268,7 @@ After implementing this story, the developer can: inviare la foto di un piatto r
 
 #### US-011: Generazione consiglio di abbinamento e spiegazioni
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** PLANNED
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** IN PROGRESS
 **Blocked by:** US-009
 
 **Story**
@@ -420,7 +420,7 @@ After implementing this story, the user can: inviare un input ambiguo e ricevere
 
 #### US-018: Rendering progressivo del risultato (streaming)
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 5 | **Status:** TODO
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 5 | **Status:** PLANNED
 **Blocked by:** US-014
 
 **Story**
