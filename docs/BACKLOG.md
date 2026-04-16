@@ -338,7 +338,7 @@ After implementing this story, the user can: aprire l'app su uno smartphone e in
 
 #### US-014: Card tipo vino + esempi grafici
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**

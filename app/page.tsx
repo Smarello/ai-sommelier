@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
 import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
 import InputTesto from "@/components/InputPiatto/InputTesto";
@@ -47,12 +48,10 @@ function CameraTabIcon() {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<InputTab>("fotocamera");
   const [activeFile, setActiveFile] = useState<File | null>(null);
   const [testoInput, setTestoInput] = useState<string>("");
-  const [loading, setLoading] = useState(false);
-  const [risultato, setRisultato] = useState<string | null>(null);
-  const [errore, setErrore] = useState<string | null>(null);
 
   function handleTabChange(tab: InputTab) {
     if (tab !== activeTab) {
@@ -61,29 +60,8 @@ export default function Home() {
     }
   }
 
-  async function handleScopriVino() {
-    setLoading(true);
-    setRisultato(null);
-    setErrore(null);
-
-    const formData = new FormData();
-    if (activeFile) formData.append("image", activeFile);
-    if (testoInput.trim()) formData.append("text", testoInput.trim());
-
-    try {
-      const response = await fetch("/api/analizza", { method: "POST", body: formData });
-      const text = await response.text();
-      if (!response.ok) {
-        const parsed = JSON.parse(text) as { error?: string };
-        setErrore(parsed.error ?? "Errore sconosciuto");
-      } else {
-        setRisultato(text);
-      }
-    } catch {
-      setErrore("Impossibile contattare il servizio. Riprova.");
-    } finally {
-      setLoading(false);
-    }
+  function handleScopriVino() {
+    router.push("/risultato");
   }
 
   return (
@@ -223,7 +201,7 @@ export default function Home() {
           <div style={{ marginTop: 20 }}>
             <button
               type="button"
-              disabled={loading || (!activeFile && testoInput.trim() === "")}
+              disabled={!activeFile && testoInput.trim() === ""}
               onClick={handleScopriVino}
               style={{
                 display: "block",
@@ -238,26 +216,15 @@ export default function Home() {
                 textTransform: "uppercase",
                 border: "none",
                 borderRadius: 999,
-                cursor: !loading && (activeFile || testoInput.trim() !== "") ? "pointer" : "not-allowed",
-                opacity: !loading && (activeFile || testoInput.trim() !== "") ? 1 : 0.35,
+                cursor: (activeFile || testoInput.trim() !== "") ? "pointer" : "not-allowed",
+                opacity: (activeFile || testoInput.trim() !== "") ? 1 : 0.35,
                 textAlign: "center",
               }}
             >
-              {loading ? "Analisi in corso…" : <>Scopri il vino <span style={{ marginLeft: 6, opacity: 0.7 }}>→</span></>}
+              Scopri il vino <span style={{ marginLeft: 6, opacity: 0.7 }}>→</span>
             </button>
           </div>
 
-          {errore && (
-            <div role="alert" style={{ marginTop: 16, padding: "12px 16px", background: "rgba(122,30,63,0.25)", border: "1px solid rgba(122,30,63,0.5)", borderRadius: 10, color: "#EDE0C4", fontSize: 13 }}>
-              {errore}
-            </div>
-          )}
-
-          {risultato && (
-            <pre style={{ marginTop: 16, padding: "12px 16px", background: "rgba(196,152,67,0.06)", border: "1px solid rgba(196,152,67,0.2)", borderRadius: 10, color: "#EDE0C4", fontSize: 11, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-              {JSON.stringify(JSON.parse(risultato), null, 2)}
-            </pre>
-          )}
         </div>
 
         {/* Footer */}

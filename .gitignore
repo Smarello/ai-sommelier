@@ -19,3 +19,4 @@ node_modules/
 *.pem
 *.tsbuildinfo
 .env
+.vscode
