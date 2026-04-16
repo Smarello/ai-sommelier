@@ -137,7 +137,7 @@ After implementing this story, the user can: aprire l'app, toccare il pulsante d
 
 #### US-005: Scatto foto da fotocamera
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** IN PROGRESS
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** REVIEW
 **Blocked by:** -
 
 **Story**
@@ -268,7 +268,7 @@ After implementing this story, the developer can: inviare la foto di un piatto r
 
 #### US-011: Generazione consiglio di abbinamento e spiegazioni
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** TODO
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** PLANNED
 **Blocked by:** US-009
 
 **Story**
