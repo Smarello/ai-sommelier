@@ -137,7 +137,7 @@ After implementing this story, the user can: aprire l'app, toccare il pulsante d
 
 #### US-005: Scatto foto da fotocamera
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** IN PROGRESS
 **Blocked by:** -
 
 **Story**
@@ -247,7 +247,7 @@ After implementing this story, the developer can: inviare una richiesta POST con
 
 #### US-010: Riconoscimento piatto con confidence score
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 3 | **Status:** TODO
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
 **Blocked by:** US-009
 
 **Story**
