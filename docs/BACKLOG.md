@@ -45,7 +45,7 @@
 
 #### US-001: Setup progetto Next.js con TypeScript e Tailwind
 
-**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 3 | **Status:** IN PROGRESS
 **Blocked by:** -
 
 **Story**
@@ -88,7 +88,7 @@ After implementing this story, the developer can: copiare `.env.local.example` i
 
 #### US-003: Deploy automatico su Vercel
 
-**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-000 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** US-001
 
 **Story**
