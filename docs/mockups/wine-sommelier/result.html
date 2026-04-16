@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Abbinamento — AiSommelier</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+
+    /* ══════════════════════════════════════════════════════════════
+       GLOBAL LAYOUT
+    ══════════════════════════════════════════════════════════════ */
+
+    body { overflow-x: hidden; }
+
+    /* Top navbar — full width */
+    .result-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-16) var(--sp-24);
+      border-bottom: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    /* Two-panel layout */
+    .result-layout {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 57px);
+    }
+
+    @media (min-width: 768px) {
+      .result-layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    /* ── Left panel (input recap) ─────────────────────────────── */
+    .left-panel {
+      padding: var(--sp-24) var(--sp-24);
+      background: rgba(13,4,9,0.35);
+    }
+
+    @media (min-width: 768px) {
+      .left-panel {
+        width: 300px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--c-border);
+        position: sticky;
+        top: 57px;
+        max-height: calc(100vh - 57px);
+        overflow-y: auto;
+        padding: var(--sp-32) var(--sp-24);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .left-panel { width: 340px; }
+    }
+
+    /* ── Right panel (results) ────────────────────────────────── */
+    .right-panel {
+      flex: 1;
+      padding: var(--sp-24) var(--sp-24);
+      animation: page-in 0.4s ease forwards;
+    }
+
+    @media (min-width: 768px) {
+      .right-panel {
+        padding: var(--sp-32) var(--sp-40);
+        max-width: 600px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .right-panel { padding: var(--sp-40) var(--sp-56); max-width: 640px; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       INPUT RECAP CARD
+    ══════════════════════════════════════════════════════════════ */
+
+    .recap-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-12);
+    }
+
+    /* Demo-only toggle to switch input modes in the prototype */
+    .recap-mode-toggle {
+      display: flex;
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-12);
+    }
+    .recap-mode-btn {
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      transition: all 0.18s;
+    }
+    .recap-mode-btn.active {
+      background: rgba(196,152,67,0.1);
+      border-color: var(--c-gold);
+      color: var(--c-gold);
+    }
+
+    /* Photo recap */
+    .recap-photo-wrap {
+      position: relative;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      margin-bottom: var(--sp-16);
+    }
+    .recap-photo-wrap svg { display: block; width: 100%; }
+    .recap-photo-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: var(--sp-12) var(--sp-16);
+      background: linear-gradient(to top, rgba(13,4,9,0.9) 0%, transparent 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-8);
+    }
+    .recap-dish-name {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.3;
+    }
+
+    /* Text recap */
+    .recap-text-state { display: none; margin-bottom: var(--sp-16); }
+    .recap-blockquote {
+      background: rgba(13,4,9,0.5);
+      border: 1px solid var(--c-border);
+      border-left: 3px solid rgba(196,152,67,0.5);
+      border-radius: 0 var(--r-md) var(--r-md) 0;
+      padding: var(--sp-16);
+    }
+    .recap-blockquote p {
+      font-family: var(--ff-display);
+      font-size: 16px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--c-cream);
+      line-height: 1.65;
+    }
+    .recap-blockquote cite {
+      display: block;
+      margin-top: var(--sp-8);
+      font-size: 10px;
+      font-style: normal;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.6;
+    }
+
+    /* Voice recap */
+    .recap-voice-state { display: none; margin-bottom: var(--sp-16); }
+    .recap-voice-inner {
+      background: rgba(13,4,9,0.5);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      padding: var(--sp-16);
+      display: flex;
+      gap: var(--sp-12);
+      align-items: flex-start;
+    }
+    .recap-voice-icon {
+      width: 36px; height: 36px;
+      background: rgba(196,152,67,0.1);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--c-gold);
+    }
+    .recap-voice-text {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--c-cream);
+      line-height: 1.65;
+    }
+    .recap-voice-text cite {
+      display: block;
+      margin-top: var(--sp-8);
+      font-size: 10px;
+      font-style: normal;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.6;
+    }
+
+    /* Confidence row */
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+      margin-bottom: var(--sp-20);
+    }
+    .confidence-bar-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .confidence-bar-fill {
+      height: 100%;
+      width: 68%;
+      background: linear-gradient(to right, var(--c-terra), var(--c-gold));
+      border-radius: 2px;
+    }
+    .confidence-pct {
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Re-analyze link */
+    .reanalyze-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.55;
+      transition: opacity 0.2s, color 0.2s;
+      margin-top: var(--sp-12);
+      border: none;
+      background: none;
+    }
+    .reanalyze-link:hover { opacity: 1; color: var(--c-gold); }
+
+    /* ══════════════════════════════════════════════════════════════
+       WINE HERO (right panel)
+    ══════════════════════════════════════════════════════════════ */
+
+    .wine-hero-wrap {
+      margin-bottom: var(--sp-32);
+    }
+
+    .streaming-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      padding: 4px var(--sp-12);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-full);
+      margin-bottom: var(--sp-20);
+    }
+    .dot-pulse { display: flex; gap: 4px; }
+    .dot-pulse span {
+      width: 4px; height: 4px;
+      background: var(--c-gold);
+      border-radius: 50%;
+      animation: dot-bounce 1.2s infinite;
+    }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dot-bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40%           { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       WINE CARDS — new design
+       Mobile:  primary full-width, alternatives 2-col grid
+       Desktop: primary full-width (in narrower right panel), alts 2-col
+    ══════════════════════════════════════════════════════════════ */
+
+    .wine-cards-section { margin-bottom: var(--sp-32); }
+
+    /* Primary card */
+    .wine-card-primary {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--r-lg);
+      border: 1px solid rgba(196,152,67,0.42);
+      background: linear-gradient(135deg, #2A0D1E 0%, #1A0811 55%, #220B1A 100%);
+      padding: var(--sp-24) var(--sp-24) var(--sp-20);
+      margin-bottom: var(--sp-12);
+    }
+
+    /* Gold top stripe */
+    .wine-card-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--c-gold), transparent);
+    }
+
+    /* Decorative large italic 01 in background */
+    .wine-card-primary::after {
+      content: '01';
+      position: absolute;
+      bottom: -12px; right: 16px;
+      font-family: var(--ff-display);
+      font-size: 100px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.06);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wine-primary-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: var(--r-full);
+      padding: 3px 10px;
+      margin-bottom: var(--sp-16);
+    }
+
+    .wine-primary-name {
+      font-family: var(--ff-display);
+      font-size: clamp(26px, 6vw, 32px);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.1;
+      margin-bottom: var(--sp-4);
+    }
+
+    .wine-primary-appellation {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+    .wine-primary-appellation span {
+      display: inline-block;
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-sm);
+      padding: 1px 6px;
+      font-size: 9px;
+      color: var(--c-gold);
+      margin-right: 6px;
+      letter-spacing: 0.1em;
+    }
+
+    .wine-primary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-8);
+    }
+    .wine-tag {
+      padding: 3px 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-full);
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Alternative cards grid */
+    .wine-alts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-12);
+    }
+
+    .wine-card-alt {
+      position: relative;
+      border-radius: var(--r-md);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      padding: var(--sp-16) var(--sp-16) var(--sp-12);
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .wine-card-alt:hover {
+      border-color: rgba(196,152,67,0.4);
+      background: var(--c-surface-2);
+    }
+
+    /* Subtle number watermark */
+    .wine-card-alt::after {
+      content: attr(data-num);
+      position: absolute;
+      bottom: -8px; right: 10px;
+      font-family: var(--ff-display);
+      font-size: 64px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.055);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wine-alt-num {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: rgba(196,152,67,0.5);
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-name {
+      font-family: var(--ff-display);
+      font-size: 17px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.2;
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-appellation {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.7;
+    }
+    .wine-alt-appellation .denom {
+      display: inline-block;
+      background: rgba(196,152,67,0.1);
+      border: 1px solid rgba(196,152,67,0.2);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 8px;
+      color: rgba(196,152,67,0.7);
+      margin-right: 5px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       EXPLANATION
+    ══════════════════════════════════════════════════════════════ */
+
+    .explanation-section { margin-bottom: var(--sp-24); }
+
+    /* ══════════════════════════════════════════════════════════════
+       ACCORDION (short version)
+    ══════════════════════════════════════════════════════════════ */
+
+    .accordion-short { border-top: 1px solid var(--c-border); }
+
+    .accordion-short-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: var(--sp-16) 0;
+      background: none;
+      border: none;
+      color: var(--c-gold);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+    .accordion-short-btn svg { transition: transform 0.3s; flex-shrink: 0; }
+    .accordion-short-btn.open svg { transform: rotate(180deg); }
+
+    .accordion-short-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .accordion-short-body.open { max-height: 300px; }
+    .accordion-short-body p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--c-muted);
+      padding-bottom: var(--sp-20);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CTA
+    ══════════════════════════════════════════════════════════════ */
+
+    .cta-section {
+      margin-top: var(--sp-32);
+      padding-top: var(--sp-24);
+      border-top: 1px solid var(--c-border);
+      text-align: center;
+    }
+    .cta-section p {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+    .cta-section .btn-primary { max-width: 320px; margin: 0 auto; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════════════
+       STICKY NAVBAR
+  ═════════════════════════════════════════════════════════════ -->
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="index.html" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Nuovo piatto
+    </a>
+    <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+      <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+    </div>
+    <!-- Desktop-only hint -->
+    <div style="font-size:10px;letter-spacing:0.1em;color:var(--c-muted);opacity:0.4;display:none;" class="dt-only">
+      Abbinamento AI
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════
+       TWO-PANEL LAYOUT
+  ═════════════════════════════════════════════════════════════ -->
+  <div class="result-layout">
+
+    <!-- ══ LEFT PANEL — input recap ══════════════════════════════ -->
+    <aside class="left-panel">
+
+      <!-- Demo-only: switch input mode for prototype -->
+      <p class="recap-label">Hai inviato</p>
+      <div class="recap-mode-toggle" aria-label="Modalità input (demo)">
+        <button class="recap-mode-btn active" onclick="switchRecap('photo')">Foto</button>
+        <button class="recap-mode-btn"        onclick="switchRecap('text')">Testo</button>
+        <button class="recap-mode-btn"        onclick="switchRecap('voice')">Voce</button>
+      </div>
+
+      <!-- ── Foto ─────────────────────────────────────────────── -->
+      <div id="recap-photo" class="recap-photo-state">
+        <div class="recap-photo-wrap">
+          <!-- Simulated food photo (SVG placeholder) -->
+          <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg" width="340" height="220">
+            <defs>
+              <radialGradient id="dishBg" cx="50%" cy="45%" r="65%">
+                <stop offset="0%" stop-color="#3D1520"/>
+                <stop offset="100%" stop-color="#0D0408"/>
+              </radialGradient>
+              <radialGradient id="plateGrad" cx="50%" cy="42%" r="50%">
+                <stop offset="0%" stop-color="rgba(255,248,235,0.1)"/>
+                <stop offset="100%" stop-color="rgba(255,248,235,0.03)"/>
+              </radialGradient>
+              <radialGradient id="fishGrad" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="rgba(210,170,100,0.35)"/>
+                <stop offset="100%" stop-color="rgba(175,120,60,0.15)"/>
+              </radialGradient>
+              <filter id="blur2">
+                <feGaussianBlur stdDeviation="2"/>
+              </filter>
+            </defs>
+            <rect width="340" height="220" fill="url(#dishBg)"/>
+
+            <!-- Plate rim -->
+            <ellipse cx="170" cy="112" rx="100" ry="84" fill="none" stroke="rgba(255,248,235,0.1)" stroke-width="1.5"/>
+            <ellipse cx="170" cy="112" rx="92"  ry="77" fill="url(#plateGrad)"/>
+
+            <!-- Food — abstract fish shape -->
+            <ellipse cx="170" cy="112" rx="62" ry="38" fill="url(#fishGrad)" opacity="0.9"/>
+            <!-- fish body highlight -->
+            <ellipse cx="158" cy="104" rx="28" ry="14" fill="rgba(230,190,110,0.15)" filter="url(#blur2)"/>
+            <!-- potato wedges suggestion -->
+            <ellipse cx="198" cy="124" rx="12" ry="8"  fill="rgba(200,155,60,0.3)" transform="rotate(-20 198 124)"/>
+            <ellipse cx="148" cy="130" rx="10" ry="7"  fill="rgba(195,148,55,0.25)" transform="rotate(15 148 130)"/>
+            <ellipse cx="215" cy="108" rx="9"  ry="6"  fill="rgba(200,155,60,0.28)" transform="rotate(-35 215 108)"/>
+
+            <!-- Herb garnish (rosmarino) -->
+            <line x1="162" y1="88" x2="162" y2="100" stroke="rgba(80,130,70,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="161" cy="87" r="2" fill="rgba(80,130,70,0.45)"/>
+            <circle cx="163" cy="89" r="1.5" fill="rgba(90,140,80,0.4)"/>
+            <line x1="178" y1="86" x2="178" y2="97" stroke="rgba(80,130,70,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="177" cy="85" r="2" fill="rgba(80,130,70,0.4)"/>
+
+            <!-- Lemon slice suggestion -->
+            <circle cx="192" cy="94" r="7" fill="rgba(230,210,80,0.18)" stroke="rgba(230,210,80,0.25)" stroke-width="0.8"/>
+            <line x1="192" y1="87" x2="192" y2="101" stroke="rgba(230,210,80,0.2)" stroke-width="0.5"/>
+            <line x1="185" y1="94" x2="199" y2="94" stroke="rgba(230,210,80,0.2)" stroke-width="0.5"/>
+
+            <!-- Plate shadow / ambient -->
+            <ellipse cx="170" cy="195" rx="90" ry="12" fill="rgba(0,0,0,0.4)" filter="url(#blur2)"/>
+
+            <!-- Bottom gradient overlay for text legibility -->
+            <defs>
+              <linearGradient id="photoOverlay" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="50%" stop-color="rgba(13,4,9,0)" stop-opacity="0"/>
+                <stop offset="100%" stop-color="rgba(13,4,9,0.92)" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+            <rect width="340" height="220" fill="url(#photoOverlay)"/>
+          </svg>
+          <!-- Overlay: dish name + confidence -->
+          <div class="recap-photo-overlay">
+            <p class="recap-dish-name">Branzino al forno<br>con patate</p>
+            <span class="confidence-tag">68%</span>
+          </div>
+        </div>
+
+        <!-- Confidence bar -->
+        <div class="confidence-row">
+          <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-muted);opacity:0.6;">Confidenza</span>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-fill"></div>
+          </div>
+          <span class="confidence-pct">68%</span>
+        </div>
+      </div>
+
+      <!-- ── Testo ─────────────────────────────────────────────── -->
+      <div id="recap-text" class="recap-text-state">
+        <div class="recap-blockquote">
+          <p>"Branzino al forno con patate al rosmarino, è il piatto del giorno, servito con verdure di stagione"</p>
+          <cite>Input testuale</cite>
+        </div>
+        <div class="confidence-row" style="margin-top:var(--sp-12);">
+          <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-muted);opacity:0.6;">Confidenza</span>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-fill" style="width:85%;"></div>
+          </div>
+          <span class="confidence-pct">85%</span>
+        </div>
+      </div>
+
+      <!-- ── Voce ──────────────────────────────────────────────── -->
+      <div id="recap-voice" class="recap-voice-state">
+        <div class="recap-voice-inner">
+          <div class="recap-voice-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3"/>
+              <path d="M5 10a7 7 0 0 0 14 0"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <div>
+            <p class="recap-voice-text">
+              "Voglio ordinare un branzino al forno con patate e rosmarino, è il piatto del giorno"
+            </p>
+            <cite class="recap-voice-text" style="display:block;margin-top:var(--sp-8);font-size:10px;font-style:normal;letter-spacing:0.15em;text-transform:uppercase;color:var(--c-muted);opacity:0.6;">Input vocale · 6s</cite>
+          </div>
+        </div>
+        <div class="confidence-row" style="margin-top:var(--sp-12);">
+          <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-muted);opacity:0.6;">Confidenza</span>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-fill" style="width:79%;"></div>
+          </div>
+          <span class="confidence-pct">79%</span>
+        </div>
+      </div>
+
+      <!-- Warning (shown for photo mode, confidence 68%) -->
+      <div class="warning-banner" id="warning-banner" role="alert">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <p>Confidenza bassa — il consiglio è <strong>indicativo</strong>. Aggiungi testo per migliorare.</p>
+      </div>
+
+      <!-- Re-analyze link -->
+      <a href="index.html" class="reanalyze-link">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+        Rianalizza
+      </a>
+
+    </aside><!-- /left-panel -->
+
+
+    <!-- ══ RIGHT PANEL — results ══════════════════════════════════ -->
+    <main class="right-panel" id="right-panel">
+
+      <!-- Streaming indicator (auto-hides via JS) -->
+      <div class="streaming-indicator" id="streaming-bar">
+        <div class="dot-pulse"><span></span><span></span><span></span></div>
+        Analisi in corso…
+      </div>
+
+      <!-- ── Wine hero ─────────────────────────────────────────── -->
+      <div class="wine-hero-wrap">
+        <p class="wine-hero-eyebrow">Consiglio dell'AI Sommelier</p>
+
+        <!-- Wine glass illustration -->
+        <svg width="36" height="60" viewBox="0 0 36 60" fill="none" style="display:block;margin:var(--sp-8) 0;opacity:0.45;">
+          <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                fill="rgba(92,25,48,0.22)"/>
+          <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <h1 class="wine-hero-title">Vino Bianco</h1>
+        <p class="wine-hero-sub">secco &nbsp;·&nbsp; minerale &nbsp;·&nbsp; fresco</p>
+      </div>
+
+      <!-- Ornamental divider -->
+      <div class="orn-divider" aria-hidden="true" style="margin:0 0 var(--sp-28);">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.45)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.4)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- ── Wine cards ─────────────────────────────────────────── -->
+      <section class="wine-cards-section" aria-labelledby="wines-lbl">
+        <p class="section-label" id="wines-lbl">Vini consigliati</p>
+
+        <!-- Primary recommendation -->
+        <div class="wine-card-primary" role="article" aria-label="Scelta principale">
+          <p class="wine-primary-badge">★&nbsp; Scelta consigliata</p>
+          <h2 class="wine-primary-name">Vermentino<br>di Sardegna</h2>
+          <p class="wine-primary-appellation">
+            <span>DOC</span>Sardegna &nbsp;·&nbsp; vino bianco fermo
+          </p>
+          <div class="wine-primary-tags">
+            <span class="wine-tag">minerale</span>
+            <span class="wine-tag">salino</span>
+            <span class="wine-tag">agrumi</span>
+            <span class="wine-tag">mandorla</span>
+          </div>
+        </div>
+
+        <!-- Alternative cards grid -->
+        <div class="wine-alts-grid" role="list" aria-label="Vini alternativi">
+
+          <div class="wine-card-alt" data-num="02" role="listitem">
+            <p class="wine-alt-num">02</p>
+            <h3 class="wine-alt-name">Greco di Tufo</h3>
+            <p class="wine-alt-appellation">
+              <span class="denom">DOCG</span>Campania
+            </p>
+          </div>
+
+          <div class="wine-card-alt" data-num="03" role="listitem">
+            <p class="wine-alt-num">03</p>
+            <h3 class="wine-alt-name">Vernaccia di San Gimignano</h3>
+            <p class="wine-alt-appellation">
+              <span class="denom">DOCG</span>Toscana
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── Explanation ───────────────────────────────────────── -->
+      <section class="explanation-section" aria-labelledby="expl-lbl">
+        <p class="section-label" id="expl-lbl">Perché questo vino</p>
+        <p class="explanation">
+          Il branzino al forno ha carni delicate con un
+          sapore marino pulito. Un bianco secco e minerale
+          esalta questi profumi senza sovrastarli&thinsp;—
+          lasciando il pesce protagonista del piatto.
+        </p>
+      </section>
+
+      <!-- ── Accordion — short ─────────────────────────────────── -->
+      <div class="accordion-short">
+        <button class="accordion-short-btn" aria-expanded="false" aria-controls="acc-body" onclick="toggleAccordion()">
+          <span>Approfondisci</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="accordion-short-body" id="acc-body">
+          <p>
+            Il Vermentino sardo porta note salmastre e di macchia mediterranea
+            che rispecchiano l'origine marina del pesce. La sua acidità media
+            (pH ~3.3) bilancia i grassi della cottura al forno, mentre la vena
+            ammandorlata finale si armonizza con le patate.
+            <strong style="color:var(--c-cream);">Servire a 10–12 °C.</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- ── CTA ──────────────────────────────────────────────── -->
+      <div class="cta-section">
+        <p>Pronto per un altro abbinamento?</p>
+        <a href="index.html" class="btn-primary">Nuovo abbinamento</a>
+      </div>
+
+      <div class="bottom-safe"></div>
+    </main><!-- /right-panel -->
+
+  </div><!-- /result-layout -->
+
+  <script src="app.js"></script>
+  <script>
+    /* Show desktop-only elements */
+    if (window.innerWidth >= 768) {
+      document.querySelectorAll('.dt-only').forEach(el => el.style.display = '');
+    }
+  </script>
+</body>
+</html>

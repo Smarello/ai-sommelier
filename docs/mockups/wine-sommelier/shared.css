@@ -1,0 +1,566 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Raleway:wght@300;400;500;600&display=swap');
+
+/* ── Design Tokens ───────────────────────────────────────────────── */
+:root {
+  --c-depth:       #0D0409;
+  --c-bg:          #13060F;
+  --c-surface:     #22091A;
+  --c-surface-2:   #320D27;
+  --c-border:      rgba(196,152,67,0.22);
+  --c-border-hi:   rgba(196,152,67,0.55);
+  --c-gold:        #C49843;
+  --c-gold-light:  #E2C275;
+  --c-cream:       #EDE0C4;
+  --c-ivory:       #FAF5E9;
+  --c-muted:       #9B8B72;
+  --c-wine:        #5C1930;
+  --c-merlot:      #7A1E3F;
+  --c-terra:       #B55C28;
+  --c-sage:        #6A8A6A;
+
+  --ff-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --ff-ui:      'Raleway', system-ui, sans-serif;
+
+  --r-sm:   4px;
+  --r-md:   10px;
+  --r-lg:   18px;
+  --r-full: 999px;
+
+  --sp-2:   2px;
+  --sp-4:   4px;
+  --sp-8:   8px;
+  --sp-12:  12px;
+  --sp-16:  16px;
+  --sp-20:  20px;
+  --sp-24:  24px;
+  --sp-32:  32px;
+  --sp-40:  40px;
+  --sp-56:  56px;
+  --sp-72:  72px;
+}
+
+/* ── Reset & Base ────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-cream);
+  font-family: var(--ff-ui);
+  font-weight: 400;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; }
+button { cursor: pointer; font-family: var(--ff-ui); }
+
+/* ── Layout ──────────────────────────────────────────────────────── */
+.container {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 var(--sp-20);
+  position: relative;
+  z-index: 2;
+}
+
+.bottom-safe { height: 48px; }
+
+/* ── Background Ornament ─────────────────────────────────────────── */
+.bg-ornament {
+  position: fixed;
+  top: -80px;
+  right: -60px;
+  width: 340px;
+  height: 560px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+}
+
+/* ── Logo / Header ───────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-24) 0 var(--sp-12);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.logo-text {
+  font-family: var(--ff-display);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.logo-text .ai-part  { color: var(--c-gold); }
+.logo-text .rest     { color: var(--c-muted); }
+
+/* ── Ornamental Divider ──────────────────────────────────────────── */
+.orn-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+  margin: var(--sp-24) 0;
+}
+.orn-divider::before,
+.orn-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(196,152,67,0.35), transparent);
+}
+.orn-divider svg { flex-shrink: 0; }
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn-primary {
+  display: block;
+  width: 100%;
+  padding: var(--sp-16) var(--sp-32);
+  background: linear-gradient(135deg, #C49843 0%, #9A7428 100%);
+  color: var(--c-depth);
+  font-family: var(--ff-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--r-full);
+  transition: opacity 0.2s, transform 0.15s;
+  text-align: center;
+}
+.btn-primary:hover  { opacity: 0.88; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-8) var(--sp-20);
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  color: var(--c-cream);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: var(--c-gold); color: var(--c-gold); }
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-8) var(--sp-16);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  color: var(--c-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-back:hover { color: var(--c-gold); border-color: var(--c-border-hi); }
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-24);
+}
+
+/* ── Input Tabs ──────────────────────────────────────────────────── */
+.input-tabs {
+  display: flex;
+  gap: var(--sp-8);
+  margin-bottom: var(--sp-20);
+}
+.tab-btn {
+  flex: 1;
+  padding: var(--sp-8) 0;
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  color: var(--c-muted);
+  font-family: var(--ff-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  background: rgba(196,152,67,0.12);
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+}
+
+/* ── Tab Panels ──────────────────────────────────────────────────── */
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Upload Zone ─────────────────────────────────────────────────── */
+.upload-zone {
+  border: 2px dashed rgba(196,152,67,0.28);
+  border-radius: var(--r-md);
+  padding: var(--sp-32) var(--sp-20);
+  text-align: center;
+  background: rgba(13,4,9,0.4);
+  transition: border-color 0.2s, background 0.2s;
+}
+.upload-zone:hover {
+  border-color: rgba(196,152,67,0.55);
+  background: rgba(13,4,9,0.6);
+}
+
+.upload-icon-wrap {
+  width: 56px; height: 56px;
+  margin: 0 auto var(--sp-12);
+  border: 1px solid var(--c-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-gold);
+  opacity: 0.7;
+}
+
+.upload-label {
+  font-family: var(--ff-display);
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--c-cream);
+  margin-bottom: var(--sp-4);
+}
+.upload-hint {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--c-muted);
+  margin-bottom: var(--sp-20);
+}
+.upload-btns {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-8);
+}
+
+/* ── Photo preview in upload zone ───────────────────────────────── */
+.upload-zone.has-photo {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--c-border-hi);
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+.upload-zone.has-photo .photo-preview {
+  width: 100%; height: 200px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+  position: relative;
+}
+.upload-zone.has-photo .photo-preview-label {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--c-muted);
+  opacity: 0.6;
+}
+
+/* ── Optional text below photo ───────────────────────────────────── */
+.optional-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin: var(--sp-16) 0 var(--sp-8);
+}
+
+/* ── Textarea ────────────────────────────────────────────────────── */
+.wine-input {
+  width: 100%;
+  background: rgba(13,4,9,0.45);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  color: var(--c-cream);
+  font-family: var(--ff-ui);
+  font-size: 15px;
+  line-height: 1.65;
+  padding: var(--sp-12) var(--sp-16);
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.wine-input::placeholder { color: rgba(155,139,114,0.45); font-style: italic; }
+.wine-input:focus { border-color: var(--c-border-hi); }
+.wine-input.tall { min-height: 130px; }
+
+/* ── Voice section ───────────────────────────────────────────────── */
+.voice-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-20);
+  padding: var(--sp-32) 0;
+}
+.mic-ring {
+  position: relative;
+  width: 88px; height: 88px;
+}
+.mic-ring::before {
+  content: '';
+  position: absolute; inset: -8px;
+  border: 1px solid rgba(196,152,67,0.18);
+  border-radius: 50%;
+  animation: mic-pulse 2.4s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50%       { transform: scale(1.12); opacity: 0; }
+}
+.mic-btn {
+  width: 88px; height: 88px;
+  background: rgba(196,152,67,0.1);
+  border: 1.5px solid var(--c-gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-gold);
+  transition: background 0.25s;
+  position: relative;
+  z-index: 1;
+}
+.mic-btn:hover { background: rgba(196,152,67,0.2); }
+.voice-hint {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--c-muted);
+  text-align: center;
+}
+
+/* ── Result: header ──────────────────────────────────────────────── */
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-20) var(--sp-20) var(--sp-12);
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+.result-header .logo-text {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+
+/* ── Warning banner ──────────────────────────────────────────────── */
+.warning-banner {
+  display: flex;
+  gap: var(--sp-12);
+  align-items: flex-start;
+  padding: var(--sp-12) var(--sp-16);
+  background: rgba(181,92,40,0.14);
+  border: 1px solid rgba(181,92,40,0.4);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-20);
+}
+.warning-banner svg { flex-shrink: 0; margin-top: 2px; color: var(--c-terra); }
+.warning-banner p { font-size: 13px; line-height: 1.5; color: var(--c-cream); }
+.warning-banner strong { color: var(--c-terra); font-weight: 600; }
+
+/* ── Dish badge ──────────────────────────────────────────────────── */
+.dish-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: var(--sp-4) var(--sp-16);
+  background: rgba(13,4,9,0.6);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  font-size: 12px;
+  color: var(--c-cream);
+  margin-bottom: var(--sp-8);
+}
+.dish-dot {
+  width: 6px; height: 6px;
+  background: var(--c-gold);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.confidence-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  background: rgba(106,138,106,0.2);
+  border: 1px solid rgba(106,138,106,0.35);
+  border-radius: var(--r-sm);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #9AB89A;
+  text-transform: uppercase;
+  margin-left: var(--sp-4);
+}
+
+/* ── Wine type hero ──────────────────────────────────────────────── */
+.wine-hero {
+  text-align: center;
+  padding: var(--sp-20) 0 var(--sp-12);
+  position: relative;
+}
+.wine-hero-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+  margin-bottom: var(--sp-8);
+}
+.wine-hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(52px, 14vw, 72px);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--c-ivory);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.wine-hero-sub {
+  font-family: var(--ff-display);
+  font-size: 15px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--c-muted);
+  margin-top: var(--sp-8);
+  letter-spacing: 0.06em;
+}
+
+/* ── Section label ───────────────────────────────────────────────── */
+.section-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin-bottom: var(--sp-12);
+}
+
+/* ── Wine chips ──────────────────────────────────────────────────── */
+.wine-list { display: flex; flex-direction: column; gap: var(--sp-8); }
+
+.wine-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-16);
+  padding: var(--sp-16) var(--sp-20);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid rgba(196,152,67,0.45);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  transition: border-left-color 0.2s, background 0.2s;
+}
+.wine-chip:hover {
+  border-left-color: var(--c-gold);
+  background: var(--c-surface-2);
+}
+.wine-num {
+  font-family: var(--ff-display);
+  font-size: 26px;
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(196,152,67,0.5);
+  min-width: 28px;
+  line-height: 1;
+}
+.wine-chip-name {
+  font-family: var(--ff-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--c-ivory);
+  line-height: 1.2;
+}
+.wine-chip-appellation {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  margin-top: 3px;
+}
+
+/* ── Explanation ─────────────────────────────────────────────────── */
+.explanation {
+  font-family: var(--ff-display);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--c-cream);
+}
+
+/* ── Accordion ───────────────────────────────────────────────────── */
+.accordion { border-top: 1px solid var(--c-border); margin-top: var(--sp-24); }
+
+.accordion-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--sp-20) 0;
+  background: none;
+  border: none;
+  color: var(--c-gold);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.accordion-btn svg { transition: transform 0.3s; flex-shrink: 0; }
+.accordion-btn.open svg { transform: rotate(180deg); }
+
+.accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+.accordion-body.open { max-height: 600px; }
+.accordion-body p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--c-muted);
+  padding-bottom: var(--sp-20);
+}
+
+/* ── Streaming skeleton ──────────────────────────────────────────── */
+.shimmer {
+  background: linear-gradient(90deg,
+    rgba(50,13,39,0.6) 25%,
+    rgba(90,25,60,0.6) 50%,
+    rgba(50,13,39,0.6) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ── Page fade-in ────────────────────────────────────────────────── */
+.page-enter {
+  animation: page-in 0.35s ease forwards;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
