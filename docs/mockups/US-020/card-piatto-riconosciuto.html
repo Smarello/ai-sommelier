@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>US-020 · CardPiattoRiconosciuto — AiSommelier</title>
+  <style>
+
+    /* ══════════════════════════════════════════════════════════════
+       DESIGN TOKENS  (identici a shared.css / US-019)
+    ══════════════════════════════════════════════════════════════ */
+    :root {
+      --c-depth:       #0D0409;
+      --c-bg:          #13060F;
+      --c-surface:     #22091A;
+      --c-surface-2:   #320D27;
+      --c-border:      rgba(196,152,67,0.22);
+      --c-border-hi:   rgba(196,152,67,0.55);
+      --c-gold:        #C49843;
+      --c-gold-light:  #E2C275;
+      --c-cream:       #EDE0C4;
+      --c-ivory:       #FAF5E9;
+      --c-muted:       #9B8B72;
+      --c-wine:        #5C1930;
+      --c-merlot:      #7A1E3F;
+      --c-terra:       #B55C28;
+
+      --ff-display: Georgia, 'Times New Roman', serif;
+      --ff-ui:      -apple-system, system-ui, sans-serif;
+
+      --r-sm:   4px;
+      --r-md:   10px;
+      --r-lg:   18px;
+      --r-full: 999px;
+
+      --sp-4:   4px;
+      --sp-8:   8px;
+      --sp-12:  12px;
+      --sp-16:  16px;
+      --sp-20:  20px;
+      --sp-24:  24px;
+      --sp-28:  28px;
+      --sp-32:  32px;
+      --sp-40:  40px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button { cursor: pointer; font-family: var(--ff-ui); border: none; }
+
+    /* ══════════════════════════════════════════════════════════════
+       SFONDO ORNAMENTALE
+    ══════════════════════════════════════════════════════════════ */
+    .bg-ornament {
+      position: fixed;
+      top: -80px; right: -60px;
+      width: 340px; height: 560px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       NAVBAR (simulata)
+    ══════════════════════════════════════════════════════════════ */
+    .result-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-16) var(--sp-24);
+      border-bottom: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .logo-text {
+      font-family: var(--ff-display);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+    }
+    .logo-text .ai-part { color: var(--c-gold); }
+    .logo-text .rest    { color: var(--c-muted); }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-8);
+      padding: 6px var(--sp-16);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      background: transparent;
+      text-decoration: none;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-back:hover { color: var(--c-gold); border-color: var(--c-border-hi); }
+
+    /* ══════════════════════════════════════════════════════════════
+       LAYOUT PAGINA
+    ══════════════════════════════════════════════════════════════ */
+    .page-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 var(--sp-20) 100px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SWITCHER VARIANTI (solo prototipo)
+    ══════════════════════════════════════════════════════════════ */
+    .variant-switcher {
+      position: fixed;
+      bottom: var(--sp-20);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: var(--sp-8);
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(13,4,9,0.93);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      padding: var(--sp-8) var(--sp-12);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.65);
+    }
+    .variant-btn {
+      padding: 6px 14px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .variant-btn.active {
+      background: rgba(196,152,67,0.14);
+      border-color: var(--c-gold);
+      color: var(--c-gold);
+    }
+    .variant-btn:hover:not(.active) {
+      border-color: var(--c-border-hi);
+      color: var(--c-cream);
+    }
+
+    /* Pannelli variante */
+    .variant-panel         { display: none; }
+    .variant-panel.active  { display: block; }
+
+    /* Etichetta sezione prototipo */
+    .proto-label {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      margin: var(--sp-32) 0 var(--sp-24);
+    }
+    .proto-label::before,
+    .proto-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(196,152,67,0.2), transparent);
+    }
+    .proto-label span {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.45);
+      white-space: nowrap;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       BANNER AVVISO (simulato — US-017)
+       Rimane sopra tutti gli altri elementi quando avviso_indicativo === true
+    ══════════════════════════════════════════════════════════════ */
+    .banner-avviso {
+      display: flex;
+      gap: var(--sp-12);
+      align-items: flex-start;
+      padding: var(--sp-12) var(--sp-16);
+      background: rgba(181,92,40,0.13);
+      border: 1px solid rgba(181,92,40,0.38);
+      border-radius: var(--r-md);
+      margin-bottom: var(--sp-20);
+    }
+    .banner-avviso svg { flex-shrink: 0; margin-top: 2px; color: var(--c-terra); }
+    .banner-avviso p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--c-cream);
+    }
+    .banner-avviso strong { color: var(--c-terra); font-weight: 600; }
+
+    /* ══════════════════════════════════════════════════════════════
+       RIEPILOGO INPUT (simulato — US-019)
+    ══════════════════════════════════════════════════════════════ */
+    .riepilogo-input-sim {
+      background: rgba(34,9,26,0.6);
+      border: 1px solid rgba(196,152,67,0.13);
+      border-radius: 12px;
+      padding: var(--sp-12) var(--sp-16);
+      margin-bottom: var(--sp-20);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-8);
+    }
+    .riepilogo-input-sim .ri-eyebrow {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(155,139,114,0.5);
+      margin-right: var(--sp-4);
+    }
+    .riepilogo-input-sim .ri-text {
+      font-family: var(--ff-display);
+      font-size: 14px;
+      font-style: italic;
+      color: rgba(237,224,196,0.55);
+      line-height: 1.4;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CARD PIATTO RICONOSCIUTO  ←  NUOVO COMPONENTE (US-020)
+    ══════════════════════════════════════════════════════════════ */
+
+    .card-piatto-riconosciuto {
+      margin-bottom: 8px;   /* tight coupling: lascia poco spazio prima di CardTipoVino */
+    }
+
+    /* Eyebrow label — stessa tipologia di CardTipoVino */
+    .piatto-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: 4px;
+    }
+
+    /* SVG coperchio/piatto — analogo a WineGlassSvg */
+    .piatto-svg-wrap {
+      display: block;
+      margin: 8px 0;
+      opacity: 0.45;
+    }
+
+    /* Riga titolo: nome piatto + confidence badge inline */
+    .piatto-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Nome piatto — IDENTICO per font e dimensione a CardTipoVino h1 */
+    .piatto-nome {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 600;
+      font-style: italic;
+      color: #FAF5E9;
+      line-height: 1.15;
+    }
+
+    /* Separatore · tra nome e confidence */
+    .piatto-sep {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 300;
+      font-style: normal;
+      color: rgba(155,139,114,0.4);
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Badge confidenza — dimensione e colore secondari rispetto al titolo */
+    .piatto-confidence {
+      font-family: -apple-system, system-ui, sans-serif;
+      font-size: clamp(13px, 3.2vw, 16px);
+      font-weight: 400;
+      font-style: normal;
+      color: var(--c-muted);     /* #9B8B72 — attenuato rispetto all'ivory del titolo */
+      letter-spacing: 0.04em;
+      line-height: 1;
+      align-self: center;
+    }
+
+    /* Stato "alta confidenza" — la percentuale vira al verde-salvia */
+    .piatto-confidence.alta {
+      color: #9AB89A;
+    }
+
+    /* Stato "bassa confidenza" — la percentuale vira al terra */
+    .piatto-confidence.bassa {
+      color: rgba(181,92,40,0.75);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CARD TIPO VINO  (riproduzione fedele del componente reale)
+    ══════════════════════════════════════════════════════════════ */
+
+    .card-tipo-vino {
+      margin-bottom: 32px;
+    }
+
+    .vino-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: 4px;
+    }
+
+    .vino-nome {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(28px, 7vw, 36px);
+      font-weight: 600;
+      font-style: italic;
+      color: #FAF5E9;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .vino-sottotitolo {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--c-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SEPARATORE ORNAMENTALE tra i due blocchi hero
+    ══════════════════════════════════════════════════════════════ */
+    .orn-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      margin: var(--sp-20) 0 var(--sp-24);
+    }
+    .orn-divider::before,
+    .orn-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(196,152,67,0.3), transparent);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       PLACEHOLDER per la sezione successiva (esempi + spiegazione)
+    ══════════════════════════════════════════════════════════════ */
+    .section-placeholder {
+      border: 1px dashed rgba(196,152,67,0.12);
+      border-radius: var(--r-lg);
+      padding: var(--sp-24) var(--sp-20);
+      text-align: center;
+      margin-bottom: var(--sp-16);
+    }
+    .section-placeholder .ph-eyebrow {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.3);
+      margin-bottom: var(--sp-8);
+    }
+    .section-placeholder .ph-body {
+      font-size: 11px;
+      color: rgba(155,139,114,0.28);
+      letter-spacing: 0.06em;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ANNOTATION CALLOUT — note di design per il developer
+    ══════════════════════════════════════════════════════════════ */
+    .annotation-panel {
+      margin-top: var(--sp-40);
+      padding: var(--sp-20);
+      background: rgba(196,152,67,0.05);
+      border: 1px solid rgba(196,152,67,0.18);
+      border-radius: var(--r-lg);
+    }
+    .annotation-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(196,152,67,0.6);
+      margin-bottom: var(--sp-16);
+    }
+    .annotation-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+    }
+    .annotation-list li {
+      display: flex;
+      gap: var(--sp-12);
+      align-items: flex-start;
+    }
+    .ann-marker {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      background: rgba(196,152,67,0.15);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--c-gold);
+      letter-spacing: 0;
+    }
+    .ann-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--c-muted);
+    }
+    .ann-text strong {
+      color: var(--c-cream);
+      font-weight: 500;
+    }
+    .ann-code {
+      display: inline-block;
+      font-family: monospace;
+      font-size: 11px;
+      background: rgba(13,4,9,0.5);
+      border: 1px solid rgba(196,152,67,0.2);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--c-gold-light, #E2C275);
+      margin: 0 2px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       ANIMAZIONE ENTRATA
+    ══════════════════════════════════════════════════════════════ */
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: page-in 0.4s ease forwards; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Ornamento sfondo -->
+  <svg class="bg-ornament" viewBox="0 0 340 560" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="240" cy="220" rx="190" ry="300" fill="url(#bg-grad)" />
+    <defs>
+      <radialGradient id="bg-grad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"   stop-color="#7A1E3F" stop-opacity="0.2"/>
+        <stop offset="60%"  stop-color="#3D0F20" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#13060F" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+  </svg>
+
+  <!-- Navbar -->
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="#" class="btn-back" aria-label="Torna alla home">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Indietro
+    </a>
+    <span class="logo-text"><span class="ai-part">Ai</span><span class="rest">Sommelier</span></span>
+    <div style="width:70px" aria-hidden="true"></div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════════
+       SWITCHER VARIANTI (prototipo)
+  ═════════════════════════════════════════════════════════════ -->
+  <div class="variant-switcher" role="tablist" aria-label="Seleziona scenario da visualizzare">
+    <button class="variant-btn active" data-panel="alta-confidenza"   role="tab">Alta confidenza</button>
+    <button class="variant-btn"        data-panel="media-confidenza"  role="tab">Media confidenza</button>
+    <button class="variant-btn"        data-panel="bassa-confidenza"  role="tab">Bassa + avviso</button>
+    <button class="variant-btn"        data-panel="nomi-lunghi"       role="tab">Nomi lunghi</button>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENARIO 1 — Alta confidenza (88%)
+    ════════════════════════════════════════════════════════ -->
+    <div class="variant-panel active animate-in" id="panel-alta-confidenza">
+
+      <div class="proto-label">
+        <span>Scenario 1 — Alta confidenza (88%)</span>
+      </div>
+
+      <!-- RiepilogoInput (US-019) simulato in cima -->
+      <div class="riepilogo-input-sim" aria-label="Riepilogo input (simulato)">
+        <span class="ri-eyebrow">Input</span>
+        <span class="ri-text">Risotto ai funghi porcini</span>
+      </div>
+
+      <!-- ─── CardPiattoRiconosciuto ─────────────────────────── -->
+      <section class="card-piatto-riconosciuto" aria-label="Piatto riconosciuto">
+        <p class="piatto-eyebrow">Piatto riconosciuto</p>
+
+        <!-- SVG decorativo: coperchio di piatto da portata -->
+        <svg class="piatto-svg-wrap" width="36" height="56" viewBox="0 0 36 56" fill="none" aria-hidden="true">
+          <!-- Piatto base -->
+          <ellipse cx="18" cy="46" rx="16" ry="4" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <!-- Bordo piatto -->
+          <path d="M2 44 Q2 48 18 50 Q34 48 34 44" stroke="rgba(196,152,67,0.5)" stroke-width="1" fill="rgba(92,25,48,0.12)" stroke-linecap="round"/>
+          <!-- Coperchio sagoma -->
+          <path d="M4 44 Q4 18 18 14 Q32 18 32 44Z" stroke="rgba(196,152,67,0.55)" stroke-width="1" fill="rgba(92,25,48,0.15)"/>
+          <!-- Pomolo -->
+          <circle cx="18" cy="12" r="3" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <!-- Riflesso luce -->
+          <path d="M9 30 Q11 24 14 22" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <div class="piatto-title-row">
+          <h1 class="piatto-nome">Risotto ai funghi porcini</h1>
+          <span class="piatto-sep" aria-hidden="true">·</span>
+          <span class="piatto-confidence alta" aria-label="Confidenza 88%">88%</span>
+        </div>
+      </section>
+
+      <!-- ─── CardTipoVino (identico peso visivo) ──────────────── -->
+      <section class="card-tipo-vino" aria-label="Tipo di vino consigliato">
+        <p class="vino-eyebrow">Consiglio dell&rsquo;AI Sommelier</p>
+
+        <!-- WineGlassSvg (identico al componente reale) -->
+        <svg width="36" height="60" viewBox="0 0 36 60" fill="none" style="display:block;margin:8px 0;opacity:0.45;" aria-hidden="true">
+          <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                fill="rgba(92,25,48,0.22)"/>
+          <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+
+        <h1 class="vino-nome">Vino rosso</h1>
+        <p class="vino-sottotitolo">corposo &nbsp;·&nbsp; tannico &nbsp;·&nbsp; persistente</p>
+      </section>
+
+      <!-- Separatore ornamentale tra i due blocchi hero -->
+      <div class="orn-divider" aria-hidden="true">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.4)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- Esempi (placeholder) -->
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Esempi di vini consigliati</p>
+        <p class="ph-body">Barolo · Amarone · Brunello di Montalcino — CardEsempiVini (non oggetto di questa US)</p>
+      </div>
+
+      <!-- Spiegazione + Approfondimento (placeholder) -->
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Spiegazione semplice · Approfondimento</p>
+        <p class="ph-body">Sezioni di testo/accordion (non oggetto di questa US)</p>
+      </div>
+
+      <!-- Note di design (annotation panel) -->
+      <div class="annotation-panel" role="note" aria-label="Note di design">
+        <p class="annotation-title">Note di design — US-020</p>
+        <ul class="annotation-list">
+          <li>
+            <span class="ann-marker">1</span>
+            <span class="ann-text">
+              <strong>Peso visivo identico:</strong>
+              <span class="ann-code">piatto-nome</span> e
+              <span class="ann-code">vino-nome</span> condividono
+              <span class="ann-code">clamp(28px,7vw,36px)</span>,
+              Georgia italic 600, color <span class="ann-code">#FAF5E9</span>.
+            </span>
+          </li>
+          <li>
+            <span class="ann-marker">2</span>
+            <span class="ann-text">
+              <strong>Confidence inline:</strong> la percentuale
+              <span class="ann-code">·&nbsp;88%</span> ha font-size
+              <span class="ann-code">clamp(13px,3.2vw,16px)</span>,
+              colore <span class="ann-code">#9AB89A</span> (verde-salvia) sopra 75%,
+              <span class="ann-code">#9B8B72</span> (muted) tra 50-75%,
+              <span class="ann-code">rgba(181,92,40,.75)</span> (terra) sotto 50%.
+            </span>
+          </li>
+          <li>
+            <span class="ann-marker">3</span>
+            <span class="ann-text">
+              <strong>Ordine di rendering:</strong>
+              RiepilogoInput (US-019) →
+              BannerAvviso se avviso_indicativo (US-017) →
+              <strong>CardPiattoRiconosciuto</strong> →
+              CardTipoVino → Esempi → Spiegazione → Approfondimento.
+            </span>
+          </li>
+          <li>
+            <span class="ann-marker">4</span>
+            <span class="ann-text">
+              <strong>marginBottom card piatto:</strong>
+              <span class="ann-code">8px</span> per accoppiamento visivo stretto con CardTipoVino che segue.
+              CardTipoVino mantiene il suo <span class="ann-code">marginBottom: 32px</span> esistente.
+            </span>
+          </li>
+          <li>
+            <span class="ann-marker">5</span>
+            <span class="ann-text">
+              <strong>SVG piatto:</strong> coperchio da portata (cloche) analogo a WineGlassSvg — stessi
+              parametri di opacità (0.45), stroke color gold/merlot, stile decorativo non funzionale.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+    </div><!-- /panel-alta-confidenza -->
+
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENARIO 2 — Media confidenza (62%)
+    ════════════════════════════════════════════════════════ -->
+    <div class="variant-panel" id="panel-media-confidenza">
+
+      <div class="proto-label">
+        <span>Scenario 2 — Media confidenza (62%)</span>
+      </div>
+
+      <div class="riepilogo-input-sim">
+        <span class="ri-eyebrow">Input</span>
+        <span class="ri-text">Spaghetti alle vongole</span>
+      </div>
+
+      <!-- CardPiattoRiconosciuto — confidenza media (muted) -->
+      <section class="card-piatto-riconosciuto" aria-label="Piatto riconosciuto">
+        <p class="piatto-eyebrow">Piatto riconosciuto</p>
+        <svg class="piatto-svg-wrap" width="36" height="56" viewBox="0 0 36 56" fill="none" aria-hidden="true">
+          <ellipse cx="18" cy="46" rx="16" ry="4" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M2 44 Q2 48 18 50 Q34 48 34 44" stroke="rgba(196,152,67,0.5)" stroke-width="1" fill="rgba(92,25,48,0.12)" stroke-linecap="round"/>
+          <path d="M4 44 Q4 18 18 14 Q32 18 32 44Z" stroke="rgba(196,152,67,0.55)" stroke-width="1" fill="rgba(92,25,48,0.15)"/>
+          <circle cx="18" cy="12" r="3" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M9 30 Q11 24 14 22" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="piatto-title-row">
+          <h1 class="piatto-nome">Spaghetti alle vongole</h1>
+          <span class="piatto-sep" aria-hidden="true">·</span>
+          <span class="piatto-confidence" aria-label="Confidenza 62%">62%</span>
+        </div>
+      </section>
+
+      <!-- CardTipoVino -->
+      <section class="card-tipo-vino" aria-label="Tipo di vino consigliato">
+        <p class="vino-eyebrow">Consiglio dell&rsquo;AI Sommelier</p>
+        <svg width="36" height="60" viewBox="0 0 36 60" fill="none" style="display:block;margin:8px 0;opacity:0.45;" aria-hidden="true">
+          <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                fill="rgba(92,25,48,0.22)"/>
+          <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h1 class="vino-nome">Vino bianco</h1>
+        <p class="vino-sottotitolo">secco &nbsp;·&nbsp; minerale &nbsp;·&nbsp; fresco</p>
+      </section>
+
+      <div class="orn-divider" aria-hidden="true">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.4)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Esempi di vini consigliati</p>
+        <p class="ph-body">Vermentino di Sardegna · Vernaccia di S.Gimignano — (non oggetto di questa US)</p>
+      </div>
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Spiegazione semplice · Approfondimento</p>
+        <p class="ph-body">Sezioni di testo/accordion (non oggetto di questa US)</p>
+      </div>
+
+    </div><!-- /panel-media-confidenza -->
+
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENARIO 3 — Bassa confidenza (38%) + BannerAvviso
+    ════════════════════════════════════════════════════════ -->
+    <div class="variant-panel" id="panel-bassa-confidenza">
+
+      <div class="proto-label">
+        <span>Scenario 3 — Bassa confidenza (38%) con BannerAvviso</span>
+      </div>
+
+      <div class="riepilogo-input-sim">
+        <span class="ri-eyebrow">Foto</span>
+        <span class="ri-text">Piatto non completamente visibile</span>
+      </div>
+
+      <!-- BannerAvviso (US-017) — rimane sopra CardPiattoRiconosciuto -->
+      <div class="banner-avviso" role="alert" aria-live="polite">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <p>Confidenza bassa — il consiglio è <strong>indicativo</strong>. Aggiungi una descrizione testuale per migliorare l'analisi.</p>
+      </div>
+
+      <!-- CardPiattoRiconosciuto — confidenza bassa (terra) -->
+      <section class="card-piatto-riconosciuto" aria-label="Piatto riconosciuto">
+        <p class="piatto-eyebrow">Piatto riconosciuto</p>
+        <svg class="piatto-svg-wrap" width="36" height="56" viewBox="0 0 36 56" fill="none" aria-hidden="true">
+          <ellipse cx="18" cy="46" rx="16" ry="4" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M2 44 Q2 48 18 50 Q34 48 34 44" stroke="rgba(196,152,67,0.5)" stroke-width="1" fill="rgba(92,25,48,0.12)" stroke-linecap="round"/>
+          <path d="M4 44 Q4 18 18 14 Q32 18 32 44Z" stroke="rgba(196,152,67,0.55)" stroke-width="1" fill="rgba(92,25,48,0.15)"/>
+          <circle cx="18" cy="12" r="3" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M9 30 Q11 24 14 22" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="piatto-title-row">
+          <h1 class="piatto-nome">Pasta al forno</h1>
+          <span class="piatto-sep" aria-hidden="true">·</span>
+          <span class="piatto-confidence bassa" aria-label="Confidenza 38%">38%</span>
+        </div>
+      </section>
+
+      <!-- CardTipoVino -->
+      <section class="card-tipo-vino" aria-label="Tipo di vino consigliato">
+        <p class="vino-eyebrow">Consiglio dell&rsquo;AI Sommelier</p>
+        <svg width="36" height="60" viewBox="0 0 36 60" fill="none" style="display:block;margin:8px 0;opacity:0.45;" aria-hidden="true">
+          <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                fill="rgba(92,25,48,0.22)"/>
+          <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h1 class="vino-nome">Vino rosso</h1>
+        <p class="vino-sottotitolo">medio corpo &nbsp;·&nbsp; morbido &nbsp;·&nbsp; fruttato</p>
+      </section>
+
+      <div class="orn-divider" aria-hidden="true">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.4)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Esempi di vini consigliati</p>
+        <p class="ph-body">Chianti Classico · Montepulciano — (non oggetto di questa US)</p>
+      </div>
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Spiegazione semplice · Approfondimento</p>
+        <p class="ph-body">Sezioni di testo/accordion (non oggetto di questa US)</p>
+      </div>
+
+    </div><!-- /panel-bassa-confidenza -->
+
+
+    <!-- ════════════════════════════════════════════════════════
+         SCENARIO 4 — Nomi lunghi (stress test layout)
+    ════════════════════════════════════════════════════════ -->
+    <div class="variant-panel" id="panel-nomi-lunghi">
+
+      <div class="proto-label">
+        <span>Scenario 4 — Nomi lunghi (stress test wrapping)</span>
+      </div>
+
+      <div class="riepilogo-input-sim">
+        <span class="ri-eyebrow">Input</span>
+        <span class="ri-text">Lasagna di vitello con funghi e besciamella al tartufo</span>
+      </div>
+
+      <!-- CardPiattoRiconosciuto — nome molto lungo -->
+      <section class="card-piatto-riconosciuto" aria-label="Piatto riconosciuto">
+        <p class="piatto-eyebrow">Piatto riconosciuto</p>
+        <svg class="piatto-svg-wrap" width="36" height="56" viewBox="0 0 36 56" fill="none" aria-hidden="true">
+          <ellipse cx="18" cy="46" rx="16" ry="4" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M2 44 Q2 48 18 50 Q34 48 34 44" stroke="rgba(196,152,67,0.5)" stroke-width="1" fill="rgba(92,25,48,0.12)" stroke-linecap="round"/>
+          <path d="M4 44 Q4 18 18 14 Q32 18 32 44Z" stroke="rgba(196,152,67,0.55)" stroke-width="1" fill="rgba(92,25,48,0.15)"/>
+          <circle cx="18" cy="12" r="3" stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M9 30 Q11 24 14 22" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div class="piatto-title-row">
+          <h1 class="piatto-nome">Lasagna di vitello con funghi e besciamella</h1>
+          <span class="piatto-sep" aria-hidden="true">·</span>
+          <span class="piatto-confidence alta" aria-label="Confidenza 91%">91%</span>
+        </div>
+      </section>
+
+      <!-- CardTipoVino — nome lungo -->
+      <section class="card-tipo-vino" aria-label="Tipo di vino consigliato">
+        <p class="vino-eyebrow">Consiglio dell&rsquo;AI Sommelier</p>
+        <svg width="36" height="60" viewBox="0 0 36 60" fill="none" style="display:block;margin:8px 0;opacity:0.45;" aria-hidden="true">
+          <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+          <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                fill="rgba(92,25,48,0.22)"/>
+          <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h1 class="vino-nome">Vino rosso strutturato</h1>
+        <p class="vino-sottotitolo">corposo &nbsp;·&nbsp; elegante &nbsp;·&nbsp; lungo</p>
+      </section>
+
+      <div class="orn-divider" aria-hidden="true">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.4)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Esempi di vini consigliati</p>
+        <p class="ph-body">Barolo · Brunello · Amarone — (non oggetto di questa US)</p>
+      </div>
+      <div class="section-placeholder">
+        <p class="ph-eyebrow">Spiegazione semplice · Approfondimento</p>
+        <p class="ph-body">Sezioni di testo/accordion (non oggetto di questa US)</p>
+      </div>
+
+    </div><!-- /panel-nomi-lunghi -->
+
+  </div><!-- /page-wrapper -->
+
+  <script>
+    // Switcher varianti — logica prototipo
+    document.querySelectorAll('.variant-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panelId = btn.dataset.panel;
+
+        document.querySelectorAll('.variant-panel').forEach(p => {
+          p.classList.remove('active', 'animate-in');
+        });
+        document.querySelectorAll('.variant-btn').forEach(b => {
+          b.classList.remove('active');
+        });
+
+        const panel = document.getElementById('panel-' + panelId);
+        if (panel) {
+          panel.classList.add('active');
+          // Reflow trick per riattivare l'animazione
+          void panel.offsetWidth;
+          panel.classList.add('animate-in');
+        }
+        btn.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>
