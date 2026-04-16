@@ -42,7 +42,7 @@ test.describe("US-004: Upload foto da galleria", () => {
   });
 
   test("upload valido — anteprima visibile dopo selezione JPG", async ({ page }) => {
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]:not([capture])');
     await fileInput.setInputFiles(VALID_JPG_SMALL);
 
     // Preview image must be visible
@@ -57,7 +57,7 @@ test.describe("US-004: Upload foto da galleria", () => {
   });
 
   test("file troppo grande — messaggio di errore visibile, nessuna anteprima", async ({ page }) => {
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]:not([capture])');
     await fileInput.setInputFiles(OVERSIZED_FILE);
 
     // Error alert visible
@@ -71,7 +71,7 @@ test.describe("US-004: Upload foto da galleria", () => {
   });
 
   test("formato non supportato — messaggio di errore visibile", async ({ page }) => {
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]:not([capture])');
     await fileInput.setInputFiles(UNSUPPORTED_GIF);
 
     const errorAlert = page.getByRole("alert").filter({ hasText: "Formato non supportato" });
@@ -84,7 +84,7 @@ test.describe("US-004: Upload foto da galleria", () => {
   });
 
   test("rimozione foto — anteprima scompare e torna stato vuoto", async ({ page }) => {
-    const fileInput = page.locator('input[type="file"]');
+    const fileInput = page.locator('input[type="file"]:not([capture])');
     await fileInput.setInputFiles(VALID_PNG_SMALL);
 
     // Verify preview loaded
