@@ -7,6 +7,7 @@ import Link from "next/link";
 import BannerAvviso from "@/components/RisultatoVino/BannerAvviso";
 import CardTipoVino from "@/components/RisultatoVino/CardTipoVino";
 import GrigliaEsempi from "@/components/RisultatoVino/GrigliaEsempi";
+import RiepilogoInput from "@/components/RisultatoVino/RiepilogoInput";
 import SpiegazioneSemplice from "@/components/RisultatoVino/SpiegazioneSemplice";
 import SpiegazioneTecnica from "@/components/RisultatoVino/SpiegazioneTecnica";
 import { getAnalisiInput } from "@/lib/analisiStore";
@@ -318,9 +319,10 @@ function RisultatoInner() {
   const searchParams = useSearchParams();
   const [stato, setStato] = useState<StatoUI>("caricamento");
   const [parziale, setParziale] = useState<Partial<RisultatoAbbinamento>>({});
+  const [inputIniziale] = useState(() => getAnalisiInput());
 
   useEffect(() => {
-    const { file, text } = getAnalisiInput();
+    const { file, text } = inputIniziale;
     if (!file && !text.trim()) {
       setStato("vuoto");
       return;
@@ -388,6 +390,7 @@ function RisultatoInner() {
     >
       <Navbar />
       <main style={{ maxWidth: 440, margin: "0 auto", padding: "32px 20px 64px" }}>
+        <RiepilogoInput file={inputIniziale.file} testo={inputIniziale.text} />
         <BannerAvviso visible={mostraAvviso} />
 
         {parziale.tipo_vino ? (

@@ -442,7 +442,7 @@ After implementing this story, the user can: inviare il piatto e vedere prima ap
 
 #### US-019: Riepilogo input nella pagina risultato
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
