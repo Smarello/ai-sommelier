@@ -399,7 +399,7 @@ After implementing this story, the user can: toccare "Approfondisci" e leggere l
 
 #### US-017: Banner avviso consiglio indicativo
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 2 | **Status:** DONE
 **Blocked by:** US-014
 
 **Story**

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BannerAvviso from "@/components/RisultatoVino/BannerAvviso";
 import CardTipoVino from "@/components/RisultatoVino/CardTipoVino";
 import GrigliaEsempi from "@/components/RisultatoVino/GrigliaEsempi";
 import SpiegazioneSemplice from "@/components/RisultatoVino/SpiegazioneSemplice";
@@ -7,7 +8,7 @@ import type { RisultatoAbbinamento } from "@/types";
 const mockRisultato: RisultatoAbbinamento = {
   piatto_riconosciuto: "Branzino al forno con patate",
   confidence: 88,
-  avviso_indicativo: false,
+  avviso_indicativo: true,
   tipo_vino: "Vino Bianco",
   esempi: [
     "Vermentino di Sardegna",
@@ -20,7 +21,17 @@ const mockRisultato: RisultatoAbbinamento = {
     "Il Vermentino sardo porta note salmastre e di macchia mediterranea che rispecchiano l'origine marina del pesce. La sua acidità media (pH ~3.3) bilancia i grassi della cottura al forno, mentre la vena ammandorlata finale si armonizza con le patate. Servire a 10–12 °C.",
 };
 
-export default function RisultatoPage() {
+export default function RisultatoPage({
+  searchParams,
+}: {
+  searchParams?: { avviso_indicativo?: string };
+}) {
+  const params = searchParams ?? {};
+  const mostraAvviso =
+    params.avviso_indicativo === "false"
+      ? false
+      : mockRisultato.avviso_indicativo;
+
   return (
     <div
       style={{
@@ -97,6 +108,8 @@ export default function RisultatoPage() {
           padding: "32px 20px 64px",
         }}
       >
+        <BannerAvviso visibile={mostraAvviso} />
+
         <CardTipoVino
           tipo_vino={mockRisultato.tipo_vino}
           sottotitolo="secco · minerale · fresco"
