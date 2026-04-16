@@ -290,7 +290,7 @@ After implementing this story, the user can: ricevere una risposta completa con 
 
 #### US-012: Gestione confidenza bassa
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** US-010
 
 **Story**
