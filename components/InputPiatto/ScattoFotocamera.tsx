@@ -274,6 +274,7 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
               style={{
                 flex: 1,
                 padding: "10px 16px",
+                minHeight: 44,
                 background: "linear-gradient(135deg, #C49843 0%, #9A7428 100%)",
                 border: "none",
                 borderRadius: 999,
@@ -297,6 +298,7 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
               onClick={handleCancelStream}
               style={{
                 padding: "10px 20px",
+                minHeight: 44,
                 background: "transparent",
                 border: "1px solid rgba(196,152,67,0.35)",
                 borderRadius: 999,
@@ -363,8 +365,8 @@ export default function ScattoFotocamera({ onFileChange }: Props) {
                 background: "rgba(13,4,9,0.80)",
                 border: "1px solid rgba(196,152,67,0.35)",
                 borderRadius: "50%",
-                width: 30,
-                height: 30,
+                width: 44,
+                height: 44,
                 color: "#9B8B72",
                 display: "flex",
                 alignItems: "center",

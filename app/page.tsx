@@ -181,6 +181,7 @@ export default function Home() {
                 style={{
                   flex: 1,
                   padding: "10px 14px",
+                  minHeight: 44,
                   background:
                     activeTab === tab ? "rgba(196,152,67,0.12)" : "transparent",
                   border: `1px solid ${

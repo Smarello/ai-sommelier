@@ -317,7 +317,7 @@ After implementing this story, the developer can: inviare un input ambiguo (es. 
 
 #### US-013: Layout mobile-first della schermata di input
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
