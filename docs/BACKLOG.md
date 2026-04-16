@@ -116,7 +116,7 @@ After implementing this story, the developer can: fare push su `main` e vedere i
 
 #### US-004: Upload foto da galleria
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** IN PROGRESS
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 3 | **Status:** REVIEW
 **Blocked by:** -
 
 **Story**
@@ -157,7 +157,7 @@ After implementing this story, the user can: toccare il pulsante fotocamera, sca
 
 #### US-006: Input testo
 
-**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 2 | **Status:** TODO
+**Epic:** EP-001 | **Priority:** HIGH | **Story Points:** 2 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**
