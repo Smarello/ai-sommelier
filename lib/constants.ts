@@ -1,0 +1,1 @@
+export const SOGLIA_CONFIDENZA_BASSA = 70;

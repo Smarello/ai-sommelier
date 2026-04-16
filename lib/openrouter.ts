@@ -1,4 +1,7 @@
 import OpenAI from 'openai';
+import { SOGLIA_CONFIDENZA_BASSA } from '@/lib/constants';
+
+export { SOGLIA_CONFIDENZA_BASSA };
 
 export const openRouterClient = new OpenAI({
   baseURL: process.env.OPENROUTER_BASE_URL,
@@ -13,7 +16,7 @@ Il JSON deve rispettare esattamente questa struttura:
 {
   "piatto_riconosciuto": "nome completo del piatto in italiano (es. 'risotto ai funghi porcini', 'tagliata di manzo con rucola', 'spaghetti alle vongole')",
   "confidence": numero intero da 0 a 100 che indica quanto sei sicuro del riconoscimento,
-  "avviso_indicativo": booleano true se confidence è inferiore a 70, altrimenti false,
+  "avviso_indicativo": booleano true se confidence è inferiore a ${SOGLIA_CONFIDENZA_BASSA}, altrimenti false,
   "tipo_vino": "una delle categorie esatte: 'Vino rosso', 'Vino bianco', 'Vino rosato', 'Bollicine', 'Vino dolce'",
   "esempi": ["almeno 3 vini italiani con denominazione completa e indicazione DOC/DOCG dove applicabile (es. 'Barolo DOCG', 'Vermentino di Sardegna DOC', 'Brunello di Montalcino DOCG')"],
   "spiegazione_semplice": "2-3 frasi in linguaggio quotidiano accessibile a tutti, senza usare termini tecnici enologici",
@@ -54,7 +57,7 @@ Regole per spiegazione_tecnica:
 - Qui puoi usare terminologia tecnica enologica appropriata.
 
 Regole generali:
-- "avviso_indicativo" deve essere true se e solo se "confidence" è minore di 70.
+- "avviso_indicativo" deve essere true se e solo se "confidence" è minore di ${SOGLIA_CONFIDENZA_BASSA}.
 - Non aggiungere mai testo fuori dal JSON.`;
 
 export async function analizzaPiatto(

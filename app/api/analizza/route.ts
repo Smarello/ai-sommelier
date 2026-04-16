@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { analizzaPiatto } from '@/lib/openrouter';
+import { analizzaPiatto, SOGLIA_CONFIDENZA_BASSA } from '@/lib/openrouter';
 import type { RisultatoAbbinamento } from '@/types';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -102,6 +102,7 @@ export async function POST(request: NextRequest) {
     const data = parsed as RisultatoAbbinamento;
 
     data.confidence = Math.round(Math.max(0, Math.min(100, data.confidence)));
+    data.avviso_indicativo = data.confidence < SOGLIA_CONFIDENZA_BASSA;
 
     const tipoVinoValido = typeof data.tipo_vino === 'string' && data.tipo_vino.trim().length > 0;
     const esempiValidi =
