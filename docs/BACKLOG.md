@@ -225,7 +225,7 @@ After implementing this story, the user can: caricare una foto di un piatto, agg
 
 #### US-009: API Route `/api/analizza` con contratto JSON
 
-**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** TODO
+**Epic:** EP-002 | **Priority:** HIGH | **Story Points:** 5 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**
