@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CardTipoVino from "@/components/RisultatoVino/CardTipoVino";
 import GrigliaEsempi from "@/components/RisultatoVino/GrigliaEsempi";
+import SpiegazioneSemplice from "@/components/RisultatoVino/SpiegazioneSemplice";
 import type { RisultatoAbbinamento } from "@/types";
 
 const mockRisultato: RisultatoAbbinamento = {
@@ -115,6 +116,8 @@ export default function RisultatoPage() {
         </div>
 
         <GrigliaEsempi esempi={mockRisultato.esempi} />
+
+        <SpiegazioneSemplice spiegazione={mockRisultato.spiegazione_semplice} />
       </main>
     </div>
   );
