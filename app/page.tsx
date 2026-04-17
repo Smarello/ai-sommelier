@@ -98,7 +98,10 @@ export default function Home() {
         </svg>
       </div>
 
-      <div style={{ maxWidth: 440, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 2 }}>
+      <div
+        className="max-w-[440px] lg:max-w-5xl mx-auto px-5"
+        style={{ position: "relative", zIndex: 2 }}
+      >
 
         {/* Header */}
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 0 12px" }}>
@@ -145,6 +148,7 @@ export default function Home() {
 
         {/* Input card */}
         <div
+          className="lg:grid lg:grid-cols-2 lg:gap-8"
           style={{
             background: "#22091A",
             border: "1px solid rgba(196,152,67,0.22)",
@@ -152,85 +156,95 @@ export default function Home() {
             padding: 20,
           }}
         >
-          {/* Tab switcher */}
-          <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-            {(["fotocamera", "galleria"] as InputTab[]).map((tab) => (
+          {/* Colonna sinistra: tab switcher + area upload */}
+          <div data-testid="input-col-left">
+            {/* Tab switcher */}
+            <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+              {(["fotocamera", "galleria"] as InputTab[]).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => handleTabChange(tab)}
+                  style={{
+                    flex: 1,
+                    padding: "10px 14px",
+                    minHeight: 44,
+                    background:
+                      activeTab === tab ? "rgba(196,152,67,0.12)" : "transparent",
+                    border: `1px solid ${
+                      activeTab === tab
+                        ? "rgba(196,152,67,0.6)"
+                        : "rgba(196,152,67,0.22)"
+                    }`,
+                    borderRadius: 8,
+                    color: activeTab === tab ? "#C49843" : "#9B8B72",
+                    fontSize: 11,
+                    fontWeight: 500,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 7,
+                  }}
+                >
+                  {tab === "galleria" ? <GalleryIcon /> : <CameraTabIcon />}
+                  {tab === "galleria" ? "Galleria" : "Fotocamera"}
+                </button>
+              ))}
+            </div>
+
+            {activeTab === "galleria" && (
+              <UploadFotoGalleria onFileChange={setActiveFile} />
+            )}
+            {activeTab === "fotocamera" && (
+              <ScattoFotocamera onFileChange={setActiveFile} />
+            )}
+          </div>
+
+          {/* Colonna destra: testo + CTA (su desktop separatore verticale gold, CTA in fondo) */}
+          <div
+            data-testid="input-col-right"
+            className="lg:flex lg:flex-col lg:justify-between lg:border-l lg:pl-8"
+            style={{ borderColor: "rgba(196,152,67,0.22)" }}
+          >
+            {/* Text input */}
+            <div style={{ marginTop: 16 }} className="lg:mt-0">
+              <InputTesto
+                value={testoInput}
+                onTestoChange={setTestoInput}
+                rightAddon={<InputVocale onTranscript={setTestoInput} />}
+                hasFile={activeFile !== null}
+              />
+            </div>
+
+            <div style={{ marginTop: 20 }}>
               <button
-                key={tab}
                 type="button"
-                onClick={() => handleTabChange(tab)}
+                disabled={!activeFile && testoInput.trim() === ""}
+                onClick={handleScopriVino}
                 style={{
-                  flex: 1,
-                  padding: "10px 14px",
-                  minHeight: 44,
-                  background:
-                    activeTab === tab ? "rgba(196,152,67,0.12)" : "transparent",
-                  border: `1px solid ${
-                    activeTab === tab
-                      ? "rgba(196,152,67,0.6)"
-                      : "rgba(196,152,67,0.22)"
-                  }`,
-                  borderRadius: 8,
-                  color: activeTab === tab ? "#C49843" : "#9B8B72",
-                  fontSize: 11,
-                  fontWeight: 500,
-                  letterSpacing: "0.18em",
+                  display: "block",
+                  width: "100%",
+                  padding: "16px 32px",
+                  background: "linear-gradient(135deg, #C49843 0%, #9A7428 100%)",
+                  color: "#0D0409",
+                  fontFamily: "-apple-system, system-ui, sans-serif",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  letterSpacing: "0.22em",
                   textTransform: "uppercase",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 7,
+                  border: "none",
+                  borderRadius: 999,
+                  cursor: (activeFile || testoInput.trim() !== "") ? "pointer" : "not-allowed",
+                  opacity: (activeFile || testoInput.trim() !== "") ? 1 : 0.35,
+                  textAlign: "center",
                 }}
               >
-                {tab === "galleria" ? <GalleryIcon /> : <CameraTabIcon />}
-                {tab === "galleria" ? "Galleria" : "Fotocamera"}
+                Scopri il vino <span style={{ marginLeft: 6, opacity: 0.7 }}>→</span>
               </button>
-            ))}
-          </div>
-
-          {activeTab === "galleria" && (
-            <UploadFotoGalleria onFileChange={setActiveFile} />
-          )}
-          {activeTab === "fotocamera" && (
-            <ScattoFotocamera onFileChange={setActiveFile} />
-          )}
-
-          {/* Text input */}
-          <div style={{ marginTop: 16 }}>
-            <InputTesto
-              value={testoInput}
-              onTestoChange={setTestoInput}
-              rightAddon={<InputVocale onTranscript={setTestoInput} />}
-              hasFile={activeFile !== null}
-            />
-          </div>
-
-          <div style={{ marginTop: 20 }}>
-            <button
-              type="button"
-              disabled={!activeFile && testoInput.trim() === ""}
-              onClick={handleScopriVino}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "16px 32px",
-                background: "linear-gradient(135deg, #C49843 0%, #9A7428 100%)",
-                color: "#0D0409",
-                fontFamily: "-apple-system, system-ui, sans-serif",
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                border: "none",
-                borderRadius: 999,
-                cursor: (activeFile || testoInput.trim() !== "") ? "pointer" : "not-allowed",
-                opacity: (activeFile || testoInput.trim() !== "") ? 1 : 0.35,
-                textAlign: "center",
-              }}
-            >
-              Scopri il vino <span style={{ marginLeft: 6, opacity: 0.7 }}>→</span>
-            </button>
+            </div>
           </div>
 
         </div>

@@ -482,7 +482,7 @@ After implementing this story, the user can: aprire la pagina risultato e legger
 
 #### US-021: Layout desktop a due colonne — schermata input
 
-**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** IN PROGRESS
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**
