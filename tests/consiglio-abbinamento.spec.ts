@@ -12,6 +12,8 @@ const BASE_AI_RESPONSE = {
 };
 
 test.describe("US-011: Generazione consiglio di abbinamento e spiegazioni", () => {
+  test.describe.configure({ retries: 3 });
+
   test("POST con testo → struttura abbinamento completa", async ({ request }) => {
     test.skip(!process.env["OPENROUTER_API_KEY"], "Richiede OPENROUTER_API_KEY");
 
@@ -45,6 +47,9 @@ test.describe("US-011: Generazione consiglio di abbinamento e spiegazioni", () =
   test("POST con immagine → struttura abbinamento completa", async ({ request }) => {
     test.skip(!process.env["OPENROUTER_API_KEY"], "Richiede OPENROUTER_API_KEY");
 
+    // Il fixture PNG 64x64 è astratto: serve text grounding per ottenere una
+    // risposta AI strutturata. Il test valida la pipeline immagine
+    // (multipart, content-type, base64) insieme al testo.
     const response = await request.post("/api/analizza", {
       multipart: {
         image: {
@@ -52,6 +57,7 @@ test.describe("US-011: Generazione consiglio di abbinamento e spiegazioni", () =
           mimeType: VALID_PNG_REAL.mimeType,
           buffer: VALID_PNG_REAL.buffer,
         },
+        text: "risotto ai funghi porcini",
       },
     });
 

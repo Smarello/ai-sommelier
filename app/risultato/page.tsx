@@ -144,11 +144,20 @@ function SkeletonRisultato() {
       }}
     >
       <Navbar />
-      <main style={{ maxWidth: 440, margin: "0 auto", padding: "32px 20px 64px" }}>
-        <SkeletonCardPiattoRiconosciuto />
-        <SkeletonCardTipoVino />
-        <SkeletonGrigliaEsempi />
-        <SkeletonSpiegazione />
+      <main
+        className="max-w-[440px] lg:max-w-5xl mx-auto"
+        style={{ padding: "32px 20px 64px" }}
+      >
+        <div className="lg:grid lg:grid-cols-2 lg:gap-10">
+          <section className="min-w-0">
+            <SkeletonCardPiattoRiconosciuto />
+            <SkeletonCardTipoVino />
+          </section>
+          <section className="min-w-0">
+            <SkeletonGrigliaEsempi />
+            <SkeletonSpiegazione />
+          </section>
+        </div>
       </main>
     </div>
   );
@@ -401,42 +410,52 @@ function RisultatoInner() {
       }}
     >
       <Navbar />
-      <main style={{ maxWidth: 440, margin: "0 auto", padding: "32px 20px 64px" }}>
-        <RiepilogoInput file={inputIniziale.file} testo={inputIniziale.text} />
+      <main
+        className="max-w-[440px] lg:max-w-5xl mx-auto"
+        style={{ padding: "32px 20px 64px" }}
+      >
         <BannerAvviso visible={mostraAvviso} />
 
-        {parziale.piatto_riconosciuto && parziale.confidence !== undefined ? (
-          <CardPiattoRiconosciuto
-            piatto_riconosciuto={parziale.piatto_riconosciuto}
-            confidence={parziale.confidence}
-          />
-        ) : (
-          <SkeletonCardPiattoRiconosciuto />
-        )}
+        <div className="lg:grid lg:grid-cols-2 lg:gap-10">
+          <section data-testid="col-left" className="min-w-0" aria-label="Informazioni principali">
+            <RiepilogoInput file={inputIniziale.file} testo={inputIniziale.text} />
 
-        {parziale.tipo_vino ? (
-          <CardTipoVino tipo_vino={parziale.tipo_vino} />
-        ) : (
-          <SkeletonCardTipoVino />
-        )}
+            {parziale.piatto_riconosciuto && parziale.confidence !== undefined ? (
+              <CardPiattoRiconosciuto
+                piatto_riconosciuto={parziale.piatto_riconosciuto}
+                confidence={parziale.confidence}
+              />
+            ) : (
+              <SkeletonCardPiattoRiconosciuto />
+            )}
 
-        {parziale.esempi && parziale.esempi.length > 0 ? (
-          <GrigliaEsempi esempi={parziale.esempi} />
-        ) : (
-          <SkeletonGrigliaEsempi />
-        )}
+            {parziale.tipo_vino ? (
+              <CardTipoVino tipo_vino={parziale.tipo_vino} />
+            ) : (
+              <SkeletonCardTipoVino />
+            )}
+          </section>
 
-        {parziale.spiegazione_semplice ? (
-          <SpiegazioneSemplice spiegazione={parziale.spiegazione_semplice} />
-        ) : (
-          <SkeletonSpiegazione />
-        )}
+          <section data-testid="col-right" className="min-w-0" aria-label="Approfondimento e spiegazione">
+            {parziale.esempi && parziale.esempi.length > 0 ? (
+              <GrigliaEsempi esempi={parziale.esempi} />
+            ) : (
+              <SkeletonGrigliaEsempi />
+            )}
 
-        {parziale.spiegazione_tecnica ? (
-          <SpiegazioneTecnica spiegazione={parziale.spiegazione_tecnica} />
-        ) : (
-          <SkeletonSpiegazioneTecnica />
-        )}
+            {parziale.spiegazione_semplice ? (
+              <SpiegazioneSemplice spiegazione={parziale.spiegazione_semplice} />
+            ) : (
+              <SkeletonSpiegazione />
+            )}
+
+            {parziale.spiegazione_tecnica ? (
+              <SpiegazioneTecnica spiegazione={parziale.spiegazione_tecnica} />
+            ) : (
+              <SkeletonSpiegazioneTecnica />
+            )}
+          </section>
+        </div>
       </main>
     </div>
   );

@@ -22,3 +22,4 @@ node_modules/
 .vscode
 .playwright
 docs/test-results
+docs/test-results/.last-run.json
