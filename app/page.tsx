@@ -7,6 +7,7 @@ import UploadFotoGalleria from "@/components/InputPiatto/UploadFotoGalleria";
 import ScattoFotocamera from "@/components/InputPiatto/ScattoFotocamera";
 import InputTesto from "@/components/InputPiatto/InputTesto";
 import InputVocale from "@/components/InputPiatto/InputVocale";
+import Logo from "@/components/Logo/Logo";
 
 type InputTab = "galleria" | "fotocamera";
 
@@ -105,19 +106,7 @@ export default function Home() {
 
         {/* Header */}
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 0 12px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <svg width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 4 Q18 1 21 0" stroke="#C49843" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-              <path d="M14 4 Q20 3 21 9 Q16 12 14 9 Q12 12 7 9 Q8 3 14 4Z" stroke="#C49843" strokeWidth="0.8" fill="rgba(196,152,67,0.12)" strokeLinejoin="round" />
-              <circle cx="14" cy="14" r="4" fill="#7A1E3F" opacity="0.7" />
-              <circle cx="8" cy="20" r="4" fill="#7A1E3F" opacity="0.65" />
-              <circle cx="20" cy="20" r="4" fill="#7A1E3F" opacity="0.65" />
-            </svg>
-            <div style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: 13, fontWeight: 400, letterSpacing: "0.32em", textTransform: "uppercase" }}>
-              <span style={{ color: "#C49843" }}>Ai</span>
-              <span style={{ color: "#9B8B72" }}>Sommelier</span>
-            </div>
-          </div>
+          <Logo iconSize={28} textSize={13} />
         </header>
 
         {/* Hero */}

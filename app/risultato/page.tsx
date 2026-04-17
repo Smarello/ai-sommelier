@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
+import Logo from "@/components/Logo/Logo";
 import BannerAvviso from "@/components/RisultatoVino/BannerAvviso";
 import CardPiattoRiconosciuto from "@/components/RisultatoVino/CardPiattoRiconosciuto";
 import CardTipoVino from "@/components/RisultatoVino/CardTipoVino";
@@ -65,18 +66,7 @@ function Navbar() {
         Nuovo piatto
       </Link>
 
-      <div
-        style={{
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          fontSize: 11,
-          fontWeight: 400,
-          letterSpacing: "0.28em",
-          textTransform: "uppercase",
-        }}
-      >
-        <span style={{ color: "#C49843" }}>Ai</span>
-        <span style={{ color: "#9B8B72" }}>Sommelier</span>
-      </div>
+      <Logo iconSize={22} textSize={11} letterSpacing="0.28em" gap={8} />
     </nav>
   );
 }
