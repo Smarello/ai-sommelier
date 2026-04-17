@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import BannerAvviso from "@/components/RisultatoVino/BannerAvviso";
+import CardPiattoRiconosciuto from "@/components/RisultatoVino/CardPiattoRiconosciuto";
 import CardTipoVino from "@/components/RisultatoVino/CardTipoVino";
 import GrigliaEsempi from "@/components/RisultatoVino/GrigliaEsempi";
 import RiepilogoInput from "@/components/RisultatoVino/RiepilogoInput";
@@ -83,6 +84,16 @@ function Navbar() {
 // ---------------------------------------------------------------------------
 // Skeleton components
 // ---------------------------------------------------------------------------
+function SkeletonCardPiattoRiconosciuto() {
+  return (
+    <div
+      className="sk-pulse"
+      style={{ width: "100%", height: 120, marginBottom: 8 }}
+      aria-hidden="true"
+    />
+  );
+}
+
 function SkeletonCardTipoVino() {
   return (
     <div
@@ -134,6 +145,7 @@ function SkeletonRisultato() {
     >
       <Navbar />
       <main style={{ maxWidth: 440, margin: "0 auto", padding: "32px 20px 64px" }}>
+        <SkeletonCardPiattoRiconosciuto />
         <SkeletonCardTipoVino />
         <SkeletonGrigliaEsempi />
         <SkeletonSpiegazione />
@@ -392,6 +404,15 @@ function RisultatoInner() {
       <main style={{ maxWidth: 440, margin: "0 auto", padding: "32px 20px 64px" }}>
         <RiepilogoInput file={inputIniziale.file} testo={inputIniziale.text} />
         <BannerAvviso visible={mostraAvviso} />
+
+        {parziale.piatto_riconosciuto && parziale.confidence !== undefined ? (
+          <CardPiattoRiconosciuto
+            piatto_riconosciuto={parziale.piatto_riconosciuto}
+            confidence={parziale.confidence}
+          />
+        ) : (
+          <SkeletonCardPiattoRiconosciuto />
+        )}
 
         {parziale.tipo_vino ? (
           <CardTipoVino tipo_vino={parziale.tipo_vino} />

@@ -79,7 +79,7 @@ test.describe("US-019: Riepilogo input nella pagina risultato", () => {
     const riepilogo = page.locator('[data-testid="riepilogo-input"]');
     await expect(riepilogo).toBeVisible({ timeout: 5000 });
 
-    const heading = page.getByRole("heading", { level: 1 });
+    const heading = page.locator("main h1").first();
     await expect(heading).toBeVisible();
 
     const precede = await page.evaluate(() => {

@@ -39,8 +39,8 @@ test.describe("US-018: Rendering progressivo pagina risultato", () => {
     const skeleton = page.locator(".sk-pulse").first();
     await expect(skeleton).toBeVisible({ timeout: 2000 });
 
-    // Attende che il titolo h1 diventi visibile (tipo_vino)
-    const heading = page.getByRole("heading", { level: 1 });
+    // Attende che il titolo h1 del tipo_vino diventi visibile
+    const heading = page.getByRole("heading", { level: 1, name: "Vino Rosso" });
     await expect(heading).toBeVisible({ timeout: 5000 });
     const headingText = await heading.textContent();
     expect(headingText?.trim().length).toBeGreaterThan(0);

@@ -462,7 +462,7 @@ After implementing this story, the user can: ricevere il risultato e trovare in 
 
 #### US-020: Visualizzazione prominente del piatto riconosciuto con score di confidenza
 
-**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** HIGH | **Story Points:** 3 | **Status:** DONE
 **Blocked by:** -
 
 **Story**

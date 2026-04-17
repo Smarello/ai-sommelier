@@ -36,15 +36,14 @@ test.describe("US-014: Card tipo vino + esempi grafici", () => {
     await navigaARisultato(page);
   });
 
-  test("tipo vino è il primo heading prominente della pagina", async ({
+  test("tipo vino è un heading prominente della pagina", async ({
     page,
   }) => {
-    const heading = page.getByRole("heading", { level: 1 });
+    const heading = page.getByRole("heading", { level: 1, name: "Vino Bianco" });
     await expect(heading).toBeVisible({ timeout: 5000 });
     const text = await heading.textContent();
     expect(text?.trim().length).toBeGreaterThan(0);
 
-    // Deve essere il primo elemento visivo significativo nel main
     const main = page.locator("main");
     const firstH1 = main.locator("h1").first();
     await expect(firstH1).toBeVisible();
@@ -83,7 +82,7 @@ test.describe("US-014: Card tipo vino + esempi grafici", () => {
     expect(noOverflow).toBe(true);
 
     // Tipo vino heading visibile
-    const heading = page.getByRole("heading", { level: 1 });
+    const heading = page.getByRole("heading", { level: 1, name: "Vino Bianco" });
     await expect(heading).toBeVisible({ timeout: 5000 });
 
     // Primary card visibile
