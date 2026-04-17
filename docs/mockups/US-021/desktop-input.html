@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiSommelier — US-021 Desktop Layout</title>
+  <link rel="stylesheet" href="../wine-sommelier/shared.css">
+  <style>
+    /* ── Desktop container override ───────────────────────────────── */
+    .container-desktop {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--sp-40);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── Background ornament (desktop: più grande, centrata) ───────── */
+    .bg-ornament-desktop {
+      position: fixed;
+      top: -100px;
+      right: -80px;
+      width: 520px;
+      height: 820px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+    }
+
+    /* ── Header desktop ────────────────────────────────────────────── */
+    .app-header-desktop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-32) 0 var(--sp-16);
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-32);
+    }
+
+    .header-nav-link {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      transition: color 0.2s;
+    }
+    .header-nav-link:hover { color: var(--c-cream); }
+
+    /* ── Hero desktop ──────────────────────────────────────────────── */
+    .hero-desktop {
+      text-align: center;
+      padding: var(--sp-56) 0 var(--sp-40);
+    }
+
+    .hero-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      opacity: 0.8;
+      margin-bottom: var(--sp-20);
+    }
+
+    .hero-title-desktop {
+      font-family: var(--ff-display);
+      font-size: clamp(52px, 6vw, 84px);
+      font-weight: 300;
+      line-height: 1.0;
+      color: var(--c-ivory);
+      margin-bottom: var(--sp-20);
+      letter-spacing: -0.01em;
+    }
+    .hero-title-desktop em {
+      font-style: italic;
+      color: var(--c-gold);
+    }
+
+    .hero-sub-desktop {
+      font-family: var(--ff-display);
+      font-size: 20px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-muted);
+      line-height: 1.5;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── Input card desktop: due colonne ───────────────────────────── */
+    .input-card-desktop {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-32);
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    /* ── Separatore verticale tra le colonne ───────────────────────── */
+    .column-divider {
+      background: var(--c-border);
+      width: 1px;
+      margin: 0 var(--sp-32);
+      align-self: stretch;
+    }
+
+    /* ── Colonna sinistra ──────────────────────────────────────────── */
+    .input-col-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Tab switcher: solo Galleria e Fotocamera nella colonna sinistra */
+    .input-tabs-desktop {
+      display: flex;
+      gap: var(--sp-8);
+      margin-bottom: var(--sp-20);
+    }
+    .tab-btn-desktop {
+      flex: 1;
+      padding: var(--sp-8) var(--sp-16);
+      background: transparent;
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-full);
+      color: var(--c-muted);
+      font-family: var(--ff-ui);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-8);
+    }
+    .tab-btn-desktop.active {
+      background: rgba(196,152,67,0.12);
+      border-color: var(--c-gold);
+      color: var(--c-gold);
+    }
+    .tab-btn-desktop:not(.active):hover {
+      border-color: rgba(196,152,67,0.4);
+      color: var(--c-cream);
+    }
+
+    /* ── Upload zone desktop ───────────────────────────────────────── */
+    .upload-zone-desktop {
+      flex: 1;
+      border: 2px dashed rgba(196,152,67,0.28);
+      border-radius: var(--r-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13,4,9,0.4);
+      transition: border-color 0.2s, background 0.2s;
+      min-height: 280px;
+      padding: var(--sp-40) var(--sp-32);
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-zone-desktop:hover {
+      border-color: rgba(196,152,67,0.55);
+      background: rgba(13,4,9,0.6);
+    }
+
+    .upload-icon-wrap-lg {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto var(--sp-16);
+      border: 1px solid var(--c-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-gold);
+      opacity: 0.7;
+    }
+
+    .upload-label-lg {
+      font-family: var(--ff-display);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--c-cream);
+      margin-bottom: var(--sp-8);
+    }
+
+    .upload-hint-lg {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-24);
+      line-height: 1.6;
+    }
+
+    .upload-hint-lg .drag-text {
+      display: block;
+      margin-bottom: var(--sp-4);
+      color: var(--c-cream);
+      opacity: 0.65;
+    }
+
+    /* ── Colonna destra ────────────────────────────────────────────── */
+    .input-col-right {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Label textarea */
+    .textarea-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Textarea wrapper con microfono inline */
+    .textarea-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wine-input-desktop {
+      width: 100%;
+      flex: 1;
+      background: rgba(13,4,9,0.45);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      color: var(--c-cream);
+      font-family: var(--ff-ui);
+      font-size: 15px;
+      line-height: 1.7;
+      padding: var(--sp-16) 52px var(--sp-16) var(--sp-16);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      min-height: 200px;
+    }
+    .wine-input-desktop::placeholder {
+      color: rgba(155,139,114,0.45);
+      font-style: italic;
+    }
+    .wine-input-desktop:focus {
+      border-color: var(--c-border-hi);
+    }
+
+    /* Pulsante microfono sovrapposto in alto a destra della textarea */
+    .mic-btn-inline {
+      position: absolute;
+      top: var(--sp-12);
+      right: var(--sp-12);
+      width: 32px;
+      height: 32px;
+      background: rgba(196,152,67,0.08);
+      border: 1px solid var(--c-border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-muted);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .mic-btn-inline:hover {
+      background: rgba(196,152,67,0.18);
+      border-color: var(--c-gold);
+      color: var(--c-gold);
+    }
+
+    /* Hint sotto la textarea */
+    .textarea-hint {
+      font-size: 11px;
+      color: var(--c-muted);
+      opacity: 0.55;
+      margin-top: var(--sp-8);
+      line-height: 1.5;
+    }
+
+    /* ── CTA section (colonna destra, in fondo) ────────────────────── */
+    .cta-section {
+      margin-top: var(--sp-24);
+    }
+
+    .btn-primary-desktop {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-8);
+      width: 100%;
+      padding: var(--sp-20) var(--sp-32);
+      background: linear-gradient(135deg, #C49843 0%, #9A7428 100%);
+      color: var(--c-depth);
+      font-family: var(--ff-ui);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--r-full);
+      transition: opacity 0.2s, transform 0.15s;
+      cursor: pointer;
+    }
+    .btn-primary-desktop:hover  { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary-desktop:active { transform: translateY(0); }
+
+    .cta-sub {
+      text-align: center;
+      font-size: 11px;
+      color: var(--c-muted);
+      opacity: 0.5;
+      margin-top: var(--sp-12);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Footer note ───────────────────────────────────────────────── */
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--c-muted);
+      opacity: 0.5;
+      padding: var(--sp-24) 0 var(--sp-16);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── Separator ornamentale tra hero e card ─────────────────────── */
+    .orn-divider-desktop {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-16);
+      margin: 0 0 var(--sp-32) 0;
+    }
+    .orn-divider-desktop::before,
+    .orn-divider-desktop::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(196,152,67,0.25), transparent);
+    }
+
+    /* ── Upload zone: stato con foto (anteprima) ───────────────────── */
+    .upload-zone-desktop.has-photo {
+      padding: 0;
+      border-style: solid;
+      border-color: var(--c-border-hi);
+      overflow: hidden;
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+    .photo-preview-desktop {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #2a0d1e 0%, #150811 100%);
+      position: relative;
+    }
+    .photo-remove-btn {
+      position: absolute;
+      top: var(--sp-12);
+      right: var(--sp-12);
+      background: rgba(13,4,9,0.75);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      color: var(--c-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .photo-remove-btn:hover {
+      color: var(--c-cream);
+      border-color: rgba(196,152,67,0.6);
+    }
+
+    /* ── Stato anteprima foto: layout alternativo colonna sinistra ─── */
+    /* Quando c'è la foto: tab switcher rimane in cima,
+       sotto l'anteprima foto occupa lo spazio rimanente */
+
+    /* ── Etichetta di contesto opzionale (solo in colonna destra
+       quando si ha la foto caricata) ──────────────────────────────── */
+    .optional-context-note {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--c-gold);
+      opacity: 0.6;
+      font-style: italic;
+    }
+
+    /* ── Mockup badge (solo per identificare la versione) ──────────── */
+    .mockup-badge {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      padding: 4px 12px;
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--c-gold);
+      opacity: 0.7;
+      z-index: 100;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    /* ── Preview screenshot desktop: forza viewport wide ──────────── */
+    @media (max-width: 1023px) {
+      /* Su mobile mostra avviso: questo mockup è solo per desktop */
+      .desktop-only-notice {
+        display: flex;
+      }
+      .main-desktop-content {
+        display: none;
+      }
+    }
+    @media (min-width: 1024px) {
+      .desktop-only-notice {
+        display: none;
+      }
+      .main-desktop-content {
+        display: block;
+      }
+    }
+
+    .desktop-only-notice {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      gap: var(--sp-16);
+      padding: var(--sp-40);
+    }
+    .desktop-only-notice p {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--c-muted);
+    }
+    .desktop-only-notice strong {
+      color: var(--c-gold);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Avviso mobile (non visibile su desktop) -->
+  <div class="desktop-only-notice" aria-hidden="true">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(196,152,67,0.5)" stroke-width="1.5">
+      <rect x="2" y="3" width="20" height="14" rx="2"/>
+      <line x1="8" y1="21" x2="16" y2="21"/>
+      <line x1="12" y1="17" x2="12" y2="21"/>
+    </svg>
+    <p>Questo mockup è pensato per schermi <strong>≥ 1024px</strong>.<br>Aprilo da desktop per visualizzarlo correttamente.</p>
+  </div>
+
+  <!-- Contenuto principale (visibile solo su desktop) -->
+  <div class="main-desktop-content">
+
+    <!-- Background ornament -->
+    <div class="bg-ornament-desktop" aria-hidden="true">
+      <svg viewBox="0 0 320 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M160 40 C80 40 24 120 24 192 C24 250 62 300 114 322 L100 450 L60 460 L260 460 L220 450 L206 322 C258 300 296 250 296 192 C296 120 240 40 160 40Z"
+              stroke="rgba(196,152,67,0.035)" stroke-width="1.5" fill="rgba(196,152,67,0.008)"/>
+        <path d="M46 220 C80 260 130 272 160 272 C190 272 240 260 274 220"
+              stroke="rgba(92,25,48,0.1)" stroke-width="1" fill="none"/>
+        <line x1="153" y1="450" x2="153" y2="480" stroke="rgba(196,152,67,0.03)" stroke-width="1.5"/>
+        <line x1="167" y1="450" x2="167" y2="480" stroke="rgba(196,152,67,0.03)" stroke-width="1.5"/>
+        <ellipse cx="160" cy="482" rx="62" ry="8" stroke="rgba(196,152,67,0.03)" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+
+    <!-- ── Header ─────────────────────────────────────────────────── -->
+    <header class="container-desktop">
+      <div class="app-header-desktop">
+
+        <!-- Logo -->
+        <div class="logo">
+          <svg class="logo-grape" width="28" height="32" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 4 Q18 1 21 0" stroke="#C49843" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <path d="M14 4 Q20 3 21 9 Q16 12 14 9 Q12 12 7 9 Q8 3 14 4Z" stroke="#C49843" stroke-width="0.8" fill="rgba(196,152,67,0.12)" stroke-linejoin="round"/>
+            <circle cx="14" cy="14"  r="4" fill="#7A1E3F" opacity="0.7"/>
+            <circle cx="8"  cy="20"  r="4" fill="#7A1E3F" opacity="0.65"/>
+            <circle cx="20" cy="20"  r="4" fill="#7A1E3F" opacity="0.65"/>
+            <circle cx="3"  cy="26"  r="3.5" fill="#5C1930" opacity="0.55"/>
+            <circle cx="14" cy="27"  r="3.8" fill="#7A1E3F" opacity="0.65"/>
+            <circle cx="25" cy="26"  r="3.5" fill="#5C1930" opacity="0.55"/>
+            <circle cx="12.5" cy="12.5" r="1" fill="rgba(255,255,255,0.15)"/>
+            <circle cx="6.5"  cy="18.5" r="0.9" fill="rgba(255,255,255,0.12)"/>
+          </svg>
+          <div class="logo-text">
+            <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+          </div>
+        </div>
+
+        <!-- Nav desktop -->
+        <nav class="header-nav" aria-label="Navigazione principale">
+          <a href="#" class="header-nav-link">Come funziona</a>
+          <a href="#" class="header-nav-link">Esempi</a>
+          <a href="#" class="header-nav-link" style="color:var(--c-gold);opacity:0.75;">Beta</a>
+        </nav>
+
+      </div>
+    </header>
+
+    <!-- ── Main ───────────────────────────────────────────────────── -->
+    <main class="container-desktop page-enter">
+
+      <!-- Hero section full-width -->
+      <section class="hero-desktop">
+        <p class="hero-eyebrow">Abbinamento vino · cibo</p>
+        <h1 class="hero-title-desktop">
+          Il <em>vino</em> perfetto<br>per il tuo piatto
+        </h1>
+        <p class="hero-sub-desktop">
+          Scatta, scrivi o racconta&thinsp;&mdash;&thinsp;il resto lo fa l'AI
+        </p>
+      </section>
+
+      <!-- Separatore ornamentale -->
+      <div class="orn-divider-desktop" aria-hidden="true">
+        <svg width="48" height="10" viewBox="0 0 48 10">
+          <line x1="0" y1="5" x2="17" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+          <path d="M20 5 L24 1 L28 5 L24 9Z" fill="rgba(196,152,67,0.4)"/>
+          <line x1="31" y1="5" x2="48" y2="5" stroke="rgba(196,152,67,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <!-- ── Input card desktop: due colonne ─────────────────────── -->
+      <!--
+        STRUTTURA:
+          [colonna-sinistra]  [divider]  [colonna-destra]
+          Tab: Galleria | Fotocamera     Label + mic
+          Upload zone drag&drop          Textarea descrizione piatto
+          (o anteprima foto)
+                                         [Scopri il vino CTA]
+      -->
+      <div class="input-card-desktop" role="main" aria-label="Inserimento piatto">
+
+        <!-- ── Colonna sinistra: tab + upload ──────────────────── -->
+        <div class="input-col-left">
+
+          <!-- Tab switcher: Galleria / Fotocamera -->
+          <div class="input-tabs-desktop" role="tablist" aria-label="Sorgente foto">
+
+            <button class="tab-btn-desktop active" role="tab" aria-selected="true" aria-controls="panel-galleria" id="tab-galleria">
+              <!-- Icona galleria -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Galleria
+            </button>
+
+            <button class="tab-btn-desktop" role="tab" aria-selected="false" aria-controls="panel-fotocamera" id="tab-fotocamera">
+              <!-- Icona fotocamera -->
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Fotocamera
+            </button>
+
+          </div>
+
+          <!-- Upload zone: stato vuoto (drag & drop) -->
+          <div class="upload-zone-desktop" id="upload-zone-desktop" role="button" aria-label="Area caricamento foto — trascina qui o clicca per scegliere">
+
+            <div class="upload-icon-wrap-lg">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 16 12 12 8 16"/>
+                <line x1="12" y1="12" x2="12" y2="21"/>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+              </svg>
+            </div>
+
+            <p class="upload-label-lg">Trascina qui la foto del piatto</p>
+            <p class="upload-hint-lg">
+              <span class="drag-text">oppure clicca per sfogliare</span>
+              JPG · PNG · WebP &nbsp;·&nbsp; max 10&thinsp;MB
+            </p>
+
+            <!-- Bottone alternativo esplicito -->
+            <button class="btn-ghost" style="font-size:12px;padding:10px 28px;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              Scegli file
+            </button>
+
+          </div>
+
+        </div>
+        <!-- /colonna-sinistra -->
+
+        <!-- Separatore verticale -->
+        <div class="column-divider" aria-hidden="true"></div>
+
+        <!-- ── Colonna destra: textarea + mic + CTA ─────────────── -->
+        <div class="input-col-right">
+
+          <!-- Label textarea con badge "opzionale" se foto presente,
+               "richiesto" se si è in modalità solo testo -->
+          <div class="textarea-label">
+            <span>Descrivi il piatto</span>
+            <span class="optional-context-note">opzionale se carichi una foto</span>
+          </div>
+
+          <!-- Textarea con microfono in overlay -->
+          <div class="textarea-wrapper">
+
+            <textarea
+              class="wine-input-desktop"
+              rows="8"
+              placeholder="Es. risotto ai funghi porcini con tartufo nero, cotto con vino bianco — servito caldo, porzione abbondante…"
+              aria-label="Descrizione del piatto"
+            ></textarea>
+
+            <!-- Pulsante microfono in alto a destra della textarea -->
+            <button class="mic-btn-inline" aria-label="Registra descrizione vocale" title="Dettatura vocale">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8"  y1="22" x2="16" y2="22"/>
+              </svg>
+            </button>
+
+          </div>
+
+          <!-- Hint sotto textarea -->
+          <p class="textarea-hint">
+            Più dettagli fornisci — cottura, sapore, ingredienti principali — più preciso sarà il consiglio.
+          </p>
+
+          <!-- Spacer flessibile per spingere CTA in fondo -->
+          <div style="flex: 1; min-height: var(--sp-24);"></div>
+
+          <!-- CTA -->
+          <div class="cta-section">
+            <button class="btn-primary-desktop" aria-label="Ottieni il consiglio sul vino">
+              Scopri il vino
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+
+            <p class="cta-sub">
+              Nessun account &nbsp;·&nbsp; Nessun dato salvato
+            </p>
+          </div>
+
+        </div>
+        <!-- /colonna-destra -->
+
+      </div>
+      <!-- /input-card-desktop -->
+
+      <!-- ── Separatore + anteprima secondo stato (foto caricata) ── -->
+      <!--
+        NOTA MOCKUP: di seguito è mostrato il secondo stato della card
+        (foto caricata + anteprima nella colonna sinistra) come variante
+        visiva statica. In produzione sarebbe lo stesso componente.
+      -->
+      <div style="margin-top: var(--sp-56);">
+
+        <!-- Etichetta variante -->
+        <div style="display:flex;align-items:center;gap:var(--sp-16);margin-bottom:var(--sp-24);">
+          <div style="height:1px;flex:1;background:rgba(196,152,67,0.15);"></div>
+          <span style="font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(196,152,67,0.4);">Variante — foto caricata</span>
+          <div style="height:1px;flex:1;background:rgba(196,152,67,0.15);"></div>
+        </div>
+
+        <div class="input-card-desktop">
+
+          <!-- Colonna sinistra: tab + anteprima foto -->
+          <div class="input-col-left">
+
+            <!-- Tab switcher (invariato) -->
+            <div class="input-tabs-desktop" role="tablist" aria-label="Sorgente foto (variante)">
+              <button class="tab-btn-desktop active" role="tab" aria-selected="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                Galleria
+              </button>
+              <button class="tab-btn-desktop" role="tab" aria-selected="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+                Fotocamera
+              </button>
+            </div>
+
+            <!-- Upload zone con foto caricata -->
+            <div class="upload-zone-desktop has-photo" style="flex:1;">
+              <div class="photo-preview-desktop">
+
+                <!-- Simulazione foto piatto -->
+                <svg width="100%" height="100%" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <radialGradient id="dishGrad2" cx="50%" cy="50%" r="60%">
+                      <stop offset="0%" stop-color="#3D1820"/>
+                      <stop offset="100%" stop-color="#0E0508"/>
+                    </radialGradient>
+                    <radialGradient id="plateGrad" cx="48%" cy="42%" r="55%">
+                      <stop offset="0%" stop-color="rgba(255,245,230,0.12)"/>
+                      <stop offset="100%" stop-color="rgba(255,245,230,0.03)"/>
+                    </radialGradient>
+                  </defs>
+                  <rect width="600" height="320" fill="url(#dishGrad2)"/>
+                  <!-- Piatto -->
+                  <ellipse cx="300" cy="168" rx="130" ry="108" fill="url(#plateGrad)" stroke="rgba(255,245,230,0.1)" stroke-width="1"/>
+                  <!-- Cibo (risotto) -->
+                  <ellipse cx="300" cy="168" rx="90" ry="72" fill="rgba(180,100,40,0.28)"/>
+                  <ellipse cx="296" cy="162" rx="62" ry="50" fill="rgba(200,120,50,0.22)"/>
+                  <ellipse cx="300" cy="165" rx="40" ry="32" fill="rgba(160,80,30,0.32)"/>
+                  <!-- Dettagli tartufo/guarnizione -->
+                  <circle cx="285" cy="150" r="8" fill="rgba(40,20,10,0.6)"/>
+                  <circle cx="315" cy="158" r="6" fill="rgba(40,20,10,0.5)"/>
+                  <circle cx="298" cy="178" r="7" fill="rgba(40,20,10,0.55)"/>
+                  <!-- Erbe -->
+                  <ellipse cx="320" cy="130" rx="6" ry="10" fill="rgba(80,120,60,0.45)" transform="rotate(-25 320 130)"/>
+                  <ellipse cx="278" cy="128" rx="5" ry="9" fill="rgba(80,120,60,0.4)" transform="rotate(18 278 128)"/>
+                  <ellipse cx="340" cy="155" rx="4" ry="8" fill="rgba(80,120,60,0.38)" transform="rotate(-40 340 155)"/>
+                  <!-- Luce sul bordo piatto -->
+                  <path d="M175 180 Q195 100 300 88 Q405 76 425 180" stroke="rgba(255,245,230,0.06)" stroke-width="1.5" fill="none"/>
+                  <!-- Caption -->
+                  <text x="300" y="295" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="rgba(155,139,114,0.45)" font-style="italic">risotto ai funghi porcini con tartufo</text>
+                </svg>
+
+                <!-- Pulsante rimuovi foto -->
+                <button class="photo-remove-btn" aria-label="Rimuovi foto">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+
+              </div>
+            </div>
+
+          </div>
+          <!-- /colonna-sinistra variante -->
+
+          <!-- Separatore verticale -->
+          <div class="column-divider" aria-hidden="true"></div>
+
+          <!-- Colonna destra: textarea con placeholder adattato + mic + CTA -->
+          <div class="input-col-right">
+
+            <div class="textarea-label">
+              <span>Descrivi il piatto</span>
+              <span class="optional-context-note">opzionale — ho già la foto</span>
+            </div>
+
+            <div class="textarea-wrapper">
+              <textarea
+                class="wine-input-desktop"
+                rows="8"
+                placeholder="Es. è piccante, cotto con vino bianco, servito con salsa al burro…"
+                aria-label="Contesto aggiuntivo sul piatto"
+              ></textarea>
+              <button class="mic-btn-inline" aria-label="Dettatura vocale">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="12" rx="3"/>
+                  <path d="M5 10a7 7 0 0 0 14 0"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="8"  y1="22" x2="16" y2="22"/>
+                </svg>
+              </button>
+            </div>
+
+            <p class="textarea-hint">
+              Aggiungi dettagli come cottura, piccantezza, salse o ingredienti secondari per un abbinamento più preciso.
+            </p>
+
+            <div style="flex: 1; min-height: var(--sp-24);"></div>
+
+            <div class="cta-section">
+              <button class="btn-primary-desktop">
+                Scopri il vino
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+              <p class="cta-sub">Nessun account &nbsp;·&nbsp; Nessun dato salvato</p>
+            </div>
+
+          </div>
+          <!-- /colonna-destra variante -->
+
+        </div>
+        <!-- /input-card-desktop variante -->
+
+      </div>
+      <!-- /variante foto caricata -->
+
+      <!-- Footer note -->
+      <p class="footer-note" style="margin-top: var(--sp-40);">
+        AiSommelier &nbsp;·&nbsp; Abbinamento vino e cibo &nbsp;·&nbsp; Powered by AI
+      </p>
+
+      <div style="height: 56px;"></div>
+
+    </main>
+
+  </div>
+  <!-- /main-desktop-content -->
+
+  <!-- Badge mockup -->
+  <div class="mockup-badge" aria-hidden="true">US-021 · Desktop Layout · Mockup</div>
+
+</body>
+</html>

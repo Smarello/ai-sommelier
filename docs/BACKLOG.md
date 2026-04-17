@@ -14,11 +14,11 @@
 | EP-000 | Project Foundation | 3 | 6 | Foundation |
 | EP-001 | Input del piatto | 5 | 13 | MVP |
 | EP-002 | Analisi AI e Abbinamento | 4 | 15 | MVP |
-| EP-003 | Presentazione del risultato | 8 | 23 | MVP |
+| EP-003 | Presentazione del risultato | 10 | 29 | MVP |
 
-**Total stories:** 20
-**Total story points:** 57
-**MVP stories:** 17 (51pt) — escludendo EP-000
+**Total stories:** 22
+**Total story points:** 63
+**MVP stories:** 19 (57pt) — escludendo EP-000
 
 ---
 
@@ -479,6 +479,47 @@ After implementing this story, the user can: aprire la pagina risultato e legger
 - [ ] `tipo_vino` segue immediatamente sotto `piatto_riconosciuto`, con lo stesso peso visivo
 - [ ] L'ordine di rendering della pagina risultato è: piatto riconosciuto + confidenza → tipo vino → esempi → spiegazione semplice → approfondimento
 - [ ] Il `BannerAvviso` (US-017) rimane sopra tutti gli altri elementi quando `avviso_indicativo === true`
+
+#### US-021: Layout desktop a due colonne — schermata input
+
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** PLANNED
+**Blocked by:** -
+
+**Story**
+As Marco o Giulia,
+I want che la schermata di input si organizzi in due colonne su schermi desktop (≥ 1024px) — upload a sinistra, testo + invio a destra,
+so that su laptop posso usare l'app comodamente senza elementi allungati o spazi vuoti eccessivi.
+
+**Demonstrates**
+After implementing this story, the user can: aprire l'app su desktop a 1280px e vedere i controlli distribuiti in due colonne proporzionate, con il comportamento mobile single-column invariato sotto 1024px.
+
+**Acceptance Criteria**
+- [ ] Su viewport ≥ 1024px, layout a due colonne: sinistra = area upload foto (pulsanti galleria, fotocamera, anteprima); destra = campo testo, pulsante microfono, pulsante invio
+- [ ] Su viewport < 1024px, layout single-column invariato
+- [ ] Contenitore con `max-width` (es. 1280px) centrato su schermi molto larghi
+- [ ] Nessun scroll orizzontale introdotto su nessun viewport
+
+---
+
+#### US-022: Layout desktop a due colonne — pagina risultato
+
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** TODO
+**Blocked by:** -
+
+**Story**
+As Marco o Giulia,
+I want che la pagina risultato si organizzi in due colonne su desktop (≥ 1024px) — informazioni principali a sinistra, approfondimento a destra,
+so that posso leggere consiglio e spiegazione affiancati senza scorrere.
+
+**Demonstrates**
+After implementing this story, the user can: ricevere il risultato su desktop e vedere: sinistra = riepilogo input + piatto riconosciuto + tipo vino; destra = esempi + spiegazione semplice + accordion approfondisci.
+
+**Acceptance Criteria**
+- [ ] Su viewport ≥ 1024px, layout a due colonne: sinistra = riepilogo input + piatto riconosciuto + confidenza + tipo vino; destra = esempi vini + spiegazione semplice + accordion
+- [ ] Il banner `avviso_indicativo` (se presente) si estende su tutta la larghezza sopra entrambe le colonne
+- [ ] Su viewport < 1024px, layout single-column invariato
+- [ ] `max-width` coerente con US-021
+- [ ] Nessun scroll orizzontale introdotto
 
 ---
 
