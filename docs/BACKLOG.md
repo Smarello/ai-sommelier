@@ -482,7 +482,7 @@ After implementing this story, the user can: aprire la pagina risultato e legger
 
 #### US-021: Layout desktop a due colonne — schermata input
 
-**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** PLANNED
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** IN PROGRESS
 **Blocked by:** -
 
 **Story**
@@ -503,7 +503,7 @@ After implementing this story, the user can: aprire l'app su desktop a 1280px e 
 
 #### US-022: Layout desktop a due colonne — pagina risultato
 
-**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** TODO
+**Epic:** EP-003 | **Priority:** MEDIUM | **Story Points:** 3 | **Status:** PLANNED
 **Blocked by:** -
 
 **Story**

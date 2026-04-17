@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>US-022 · Risultato Desktop — AiSommelier</title>
+  <link rel="stylesheet" href="../wine-sommelier/shared.css">
+  <style>
+    /* ══════════════════════════════════════════════════════════════
+       US-022 · Layout desktop a due colonne — pagina risultato
+       - viewport >= 1024px : 2 colonne (grid 1fr 1fr)
+       - viewport <  1024px : single-column invariato (stack)
+       - banner avviso indicativo: full-width sopra le 2 colonne
+       - max-width 1280px (coerente con US-021)
+       - no scroll orizzontale
+    ══════════════════════════════════════════════════════════════ */
+
+    /* ── Container desktop (stesso max-width di US-021) ─────────── */
+    .container-desktop {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--sp-40);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── Background ornament ────────────────────────────────────── */
+    .bg-ornament-desktop {
+      position: fixed;
+      top: -100px;
+      right: -80px;
+      width: 520px;
+      height: 820px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ── Sticky navbar ──────────────────────────────────────────── */
+    .result-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-20) var(--sp-40);
+      border-bottom: 1px solid var(--c-border);
+      background: rgba(13,4,9,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .result-navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* ── Result page padding top ────────────────────────────────── */
+    .result-main {
+      padding: var(--sp-32) 0 var(--sp-56);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       BANNER AVVISO INDICATIVO — full-width sopra le 2 colonne
+    ══════════════════════════════════════════════════════════════ */
+    .warning-banner-desktop {
+      display: flex;
+      gap: var(--sp-16);
+      align-items: flex-start;
+      padding: var(--sp-16) var(--sp-24);
+      background: rgba(181,92,40,0.12);
+      border: 1px solid rgba(181,92,40,0.35);
+      border-radius: var(--r-md);
+      margin-bottom: var(--sp-32);
+    }
+    .warning-banner-desktop svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--c-terra);
+    }
+    .warning-banner-desktop p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--c-cream);
+    }
+    .warning-banner-desktop strong {
+      color: var(--c-terra);
+      font-weight: 600;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       GRID DUE COLONNE (desktop >= 1024px)
+       Mobile < 1024px : stack verticale
+    ══════════════════════════════════════════════════════════════ */
+    .result-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-24);
+    }
+
+    @media (min-width: 1024px) {
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sp-40);
+        align-items: start;
+      }
+    }
+
+    /* ── Colonne ─────────────────────────────────────────────────── */
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-24);
+      min-width: 0; /* previene overflow da long content */
+    }
+
+    @media (min-width: 1024px) {
+      .col-left,
+      .col-right {
+        gap: var(--sp-32);
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       RIEPILOGO INPUT (col sinistra, top)
+    ══════════════════════════════════════════════════════════════ */
+    .recap-card {
+      background: rgba(13,4,9,0.35);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-24);
+    }
+
+    .recap-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+
+    .recap-photo-wrap {
+      position: relative;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+    }
+    .recap-photo-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .recap-photo-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: var(--sp-12) var(--sp-16);
+      background: linear-gradient(to top, rgba(13,4,9,0.9) 0%, transparent 100%);
+    }
+    .recap-dish-name {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.3;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CARD PIATTO RICONOSCIUTO (US-020) con confidence discreta
+    ══════════════════════════════════════════════════════════════ */
+    .dish-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-24);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+    }
+
+    .dish-card-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+    }
+
+    .dish-card-name {
+      font-family: var(--ff-display);
+      font-size: 24px;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--c-ivory);
+      line-height: 1.25;
+    }
+
+    /* Confidence: barra discreta + percentuale piccola */
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-12);
+      margin-top: var(--sp-4);
+    }
+    .confidence-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.6;
+    }
+    .confidence-bar-wrap {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .confidence-bar-fill {
+      height: 100%;
+      width: 68%;
+      background: linear-gradient(to right, var(--c-terra), var(--c-gold));
+      border-radius: 2px;
+    }
+    .confidence-pct {
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CARD TIPO VINO (col sinistra, bottom)
+       Hero del tipo di vino consigliato
+    ══════════════════════════════════════════════════════════════ */
+    .wine-type-card {
+      background: linear-gradient(135deg, #2A0D1E 0%, #1A0811 55%, #220B1A 100%);
+      border: 1px solid rgba(196,152,67,0.42);
+      border-radius: var(--r-lg);
+      padding: var(--sp-32) var(--sp-24) var(--sp-24);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .wine-type-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--c-gold), transparent);
+    }
+
+    .wine-type-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      margin-bottom: var(--sp-12);
+    }
+
+    .wine-glass-svg {
+      display: block;
+      margin: 0 auto var(--sp-8);
+      opacity: 0.45;
+    }
+
+    .wine-type-title {
+      font-family: var(--ff-display);
+      font-size: clamp(42px, 5vw, 58px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--sp-8);
+    }
+    .wine-type-sub {
+      font-family: var(--ff-display);
+      font-size: 15px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       GRIGLIA ESEMPI (col destra, top)
+       Vini consigliati — primary + alternative
+    ══════════════════════════════════════════════════════════════ */
+    .wines-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-12);
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-4);
+    }
+
+    /* Primary wine card */
+    .wine-card-primary {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--r-lg);
+      border: 1px solid rgba(196,152,67,0.42);
+      background: linear-gradient(135deg, #2A0D1E 0%, #1A0811 55%, #220B1A 100%);
+      padding: var(--sp-24) var(--sp-24) var(--sp-20);
+    }
+    .wine-card-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--c-gold), transparent);
+    }
+    .wine-card-primary::after {
+      content: '01';
+      position: absolute;
+      bottom: -12px; right: 16px;
+      font-family: var(--ff-display);
+      font-size: 100px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.06);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wine-primary-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c-gold);
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: var(--r-full);
+      padding: 3px 10px;
+      margin-bottom: var(--sp-16);
+    }
+    .wine-primary-name {
+      font-family: var(--ff-display);
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.1;
+      margin-bottom: var(--sp-4);
+    }
+    .wine-primary-appellation {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-16);
+    }
+    .wine-primary-appellation .denom {
+      display: inline-block;
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.25);
+      border-radius: var(--r-sm);
+      padding: 1px 6px;
+      font-size: 9px;
+      color: var(--c-gold);
+      margin-right: 6px;
+      letter-spacing: 0.1em;
+    }
+    .wine-primary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-8);
+    }
+    .wine-tag {
+      padding: 3px 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--r-full);
+      font-size: 11px;
+      color: var(--c-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Alternative cards grid */
+    .wine-alts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-12);
+    }
+    .wine-card-alt {
+      position: relative;
+      border-radius: var(--r-md);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      padding: var(--sp-16) var(--sp-16) var(--sp-12);
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .wine-card-alt:hover {
+      border-color: rgba(196,152,67,0.4);
+      background: var(--c-surface-2);
+    }
+    .wine-card-alt::after {
+      content: attr(data-num);
+      position: absolute;
+      bottom: -8px; right: 10px;
+      font-family: var(--ff-display);
+      font-size: 64px;
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(196,152,67,0.055);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .wine-alt-num {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      color: rgba(196,152,67,0.5);
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-name {
+      font-family: var(--ff-display);
+      font-size: 17px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--c-ivory);
+      line-height: 1.2;
+      margin-bottom: var(--sp-8);
+    }
+    .wine-alt-appellation {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      opacity: 0.7;
+    }
+    .wine-alt-appellation .denom {
+      display: inline-block;
+      background: rgba(196,152,67,0.1);
+      border: 1px solid rgba(196,152,67,0.2);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 8px;
+      color: rgba(196,152,67,0.7);
+      margin-right: 5px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SPIEGAZIONE SEMPLICE (col destra, middle)
+    ══════════════════════════════════════════════════════════════ */
+    .explanation-card {
+      background: rgba(13,4,9,0.3);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-24);
+    }
+
+    .explanation-text {
+      font-family: var(--ff-display);
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--c-cream);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SPIEGAZIONE TECNICA — accordion (col destra, bottom)
+    ══════════════════════════════════════════════════════════════ */
+    .accordion {
+      border-top: 1px solid var(--c-border);
+      padding: 0 var(--sp-8);
+    }
+    .accordion-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: var(--sp-20) var(--sp-8);
+      background: none;
+      border: none;
+      color: var(--c-gold);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-align: left;
+      font-family: var(--ff-ui);
+    }
+    .accordion-btn svg {
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+    .accordion-btn.open svg {
+      transform: rotate(180deg);
+    }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .accordion-body.open {
+      max-height: 600px;
+    }
+    .accordion-body p {
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--c-muted);
+      padding: 0 var(--sp-8) var(--sp-24);
+    }
+    .accordion-body p strong {
+      color: var(--c-cream);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       CTA finale (sotto tutte e 2 colonne, full-width)
+    ══════════════════════════════════════════════════════════════ */
+    .cta-footer {
+      text-align: center;
+      margin-top: var(--sp-56);
+      padding-top: var(--sp-32);
+      border-top: 1px solid var(--c-border);
+    }
+    .cta-footer p {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 17px;
+      color: var(--c-muted);
+      margin-bottom: var(--sp-20);
+    }
+    .cta-footer .btn-primary {
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       VIEWPORT-ONLY NOTICE (mobile fallback)
+    ══════════════════════════════════════════════════════════════ */
+    .viewport-badge {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      padding: 4px 12px;
+      background: rgba(196,152,67,0.12);
+      border: 1px solid rgba(196,152,67,0.3);
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--c-gold);
+      opacity: 0.7;
+      z-index: 100;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    /* Guida visiva del breakpoint (solo mockup) */
+    .bp-indicator {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      padding: 4px 12px;
+      background: rgba(122,30,63,0.2);
+      border: 1px solid rgba(122,30,63,0.4);
+      border-radius: 999px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: #D88CA0;
+      opacity: 0.7;
+      z-index: 100;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+    .bp-indicator::before {
+      content: 'Mobile · 1 col';
+    }
+    @media (min-width: 1024px) {
+      .bp-indicator::before {
+        content: 'Desktop · 2 col';
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background ornament -->
+  <div class="bg-ornament-desktop" aria-hidden="true">
+    <svg viewBox="0 0 320 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M160 40 C80 40 24 120 24 192 C24 250 62 300 114 322 L100 450 L60 460 L260 460 L220 450 L206 322 C258 300 296 250 296 192 C296 120 240 40 160 40Z"
+            stroke="rgba(196,152,67,0.035)" stroke-width="1.5" fill="rgba(196,152,67,0.008)"/>
+      <path d="M46 220 C80 260 130 272 160 272 C190 272 240 260 274 220"
+            stroke="rgba(92,25,48,0.1)" stroke-width="1" fill="none"/>
+      <ellipse cx="160" cy="482" rx="62" ry="8" stroke="rgba(196,152,67,0.03)" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- ══ STICKY NAVBAR ══════════════════════════════════════════════ -->
+  <nav class="result-navbar" aria-label="Navigazione">
+    <a href="#" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Nuovo piatto
+    </a>
+    <div class="logo">
+      <svg width="22" height="26" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 4 Q18 1 21 0" stroke="#C49843" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M14 4 Q20 3 21 9 Q16 12 14 9 Q12 12 7 9 Q8 3 14 4Z" stroke="#C49843" stroke-width="0.8" fill="rgba(196,152,67,0.12)" stroke-linejoin="round"/>
+        <circle cx="14" cy="14"  r="4" fill="#7A1E3F" opacity="0.7"/>
+        <circle cx="8"  cy="20"  r="4" fill="#7A1E3F" opacity="0.65"/>
+        <circle cx="20" cy="20"  r="4" fill="#7A1E3F" opacity="0.65"/>
+        <circle cx="14" cy="27"  r="3.8" fill="#7A1E3F" opacity="0.65"/>
+      </svg>
+      <div class="logo-text" style="font-size:11px;letter-spacing:0.28em;">
+        <span class="ai-part">Ai</span><span class="rest">Sommelier</span>
+      </div>
+    </div>
+    <div style="font-size:10px;letter-spacing:0.2em;color:var(--c-muted);opacity:0.5;text-transform:uppercase;">
+      Abbinamento AI
+    </div>
+  </nav>
+
+  <!-- ══ MAIN ══════════════════════════════════════════════════════ -->
+  <main class="container-desktop result-main page-enter">
+
+    <!-- ── Banner avviso indicativo: FULL-WIDTH sopra le 2 colonne ── -->
+    <div class="warning-banner-desktop" role="alert" id="avviso-indicativo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <p>
+        Confidenza AI bassa sul riconoscimento del piatto — il consiglio è
+        <strong>indicativo</strong>.
+        Aggiungi una descrizione testuale per aumentare la precisione dell'abbinamento.
+      </p>
+    </div>
+
+    <!-- ══ GRID DUE COLONNE ═══════════════════════════════════════ -->
+    <div class="result-grid">
+
+      <!-- ══════════════════════════════════════════════════════════
+           COLONNA SINISTRA
+           RiepilogoInput + CardPiattoRiconosciuto + CardTipoVino
+      ══════════════════════════════════════════════════════════ -->
+      <section class="col-left" aria-label="Informazioni principali">
+
+        <!-- ── RIEPILOGO INPUT ──────────────────────────────────── -->
+        <div class="recap-card">
+          <p class="recap-label">Hai inviato</p>
+
+          <div class="recap-photo-wrap">
+            <!-- Foto simulata del piatto -->
+            <svg viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="dishBg22" cx="50%" cy="45%" r="65%">
+                  <stop offset="0%" stop-color="#3D1520"/>
+                  <stop offset="100%" stop-color="#0D0408"/>
+                </radialGradient>
+                <radialGradient id="plateGrad22" cx="50%" cy="42%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255,248,235,0.1)"/>
+                  <stop offset="100%" stop-color="rgba(255,248,235,0.03)"/>
+                </radialGradient>
+                <radialGradient id="fishGrad22" cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stop-color="rgba(210,170,100,0.35)"/>
+                  <stop offset="100%" stop-color="rgba(175,120,60,0.15)"/>
+                </radialGradient>
+                <filter id="blur22"><feGaussianBlur stdDeviation="2"/></filter>
+              </defs>
+              <rect width="500" height="280" fill="url(#dishBg22)"/>
+              <ellipse cx="250" cy="140" rx="150" ry="108" fill="none" stroke="rgba(255,248,235,0.1)" stroke-width="1.5"/>
+              <ellipse cx="250" cy="140" rx="140" ry="100" fill="url(#plateGrad22)"/>
+              <ellipse cx="250" cy="140" rx="90" ry="50" fill="url(#fishGrad22)" opacity="0.9"/>
+              <ellipse cx="232" cy="128" rx="40" ry="20" fill="rgba(230,190,110,0.15)" filter="url(#blur22)"/>
+              <ellipse cx="290" cy="158" rx="18" ry="11" fill="rgba(200,155,60,0.3)" transform="rotate(-20 290 158)"/>
+              <ellipse cx="215" cy="165" rx="15" ry="10" fill="rgba(195,148,55,0.25)" transform="rotate(15 215 165)"/>
+              <ellipse cx="312" cy="132" rx="13" ry="8" fill="rgba(200,155,60,0.28)" transform="rotate(-35 312 132)"/>
+              <line x1="238" y1="108" x2="238" y2="124" stroke="rgba(80,130,70,0.5)" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="237" cy="107" r="3" fill="rgba(80,130,70,0.45)"/>
+              <line x1="262" y1="106" x2="262" y2="120" stroke="rgba(80,130,70,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="261" cy="105" r="3" fill="rgba(80,130,70,0.4)"/>
+              <circle cx="280" cy="115" r="10" fill="rgba(230,210,80,0.18)" stroke="rgba(230,210,80,0.25)" stroke-width="0.8"/>
+              <line x1="280" y1="106" x2="280" y2="124" stroke="rgba(230,210,80,0.2)" stroke-width="0.5"/>
+              <line x1="270" y1="115" x2="290" y2="115" stroke="rgba(230,210,80,0.2)" stroke-width="0.5"/>
+              <ellipse cx="250" cy="250" rx="135" ry="14" fill="rgba(0,0,0,0.4)" filter="url(#blur22)"/>
+              <defs>
+                <linearGradient id="photoOverlay22" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="50%" stop-color="rgba(13,4,9,0)" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="rgba(13,4,9,0.92)" stop-opacity="1"/>
+                </linearGradient>
+              </defs>
+              <rect width="500" height="280" fill="url(#photoOverlay22)"/>
+            </svg>
+            <div class="recap-photo-overlay">
+              <p class="recap-dish-name">Foto caricata · 2.4 MB</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CARD PIATTO RICONOSCIUTO (US-020) con confidence ── -->
+        <div class="dish-card">
+          <p class="dish-card-label">Piatto riconosciuto</p>
+          <h2 class="dish-card-name">Branzino al forno<br>con patate al rosmarino</h2>
+
+          <!-- Confidence discreta -->
+          <div class="confidence-row">
+            <span class="confidence-label">Confidenza</span>
+            <div class="confidence-bar-wrap">
+              <div class="confidence-bar-fill"></div>
+            </div>
+            <span class="confidence-pct">68%</span>
+          </div>
+        </div>
+
+        <!-- ── CARD TIPO VINO ───────────────────────────────────── -->
+        <div class="wine-type-card">
+          <p class="wine-type-eyebrow">Tipo di vino consigliato</p>
+
+          <svg class="wine-glass-svg" width="42" height="64" viewBox="0 0 36 60" fill="none">
+            <path d="M18 6 C9 6 3 16 3 24 C3 31 8 37 15 40 L13 52 L7 54 L29 54 L23 52 L21 40 C28 37 33 31 33 24 C33 16 27 6 18 6Z"
+                  stroke="rgba(196,152,67,0.6)" stroke-width="1" fill="none"/>
+            <path d="M4 27 C6 32 11 35 18 35 C25 35 30 32 32 27 L33 24 Q33 16 18 6 Q3 16 3 24 Z"
+                  fill="rgba(92,25,48,0.22)"/>
+            <path d="M5 22 Q6 18 10 15" stroke="rgba(255,255,255,0.07)" stroke-width="0.8" stroke-linecap="round" fill="none"/>
+          </svg>
+
+          <h1 class="wine-type-title">Vino Bianco</h1>
+          <p class="wine-type-sub">secco &nbsp;·&nbsp; minerale &nbsp;·&nbsp; fresco</p>
+        </div>
+
+      </section>
+      <!-- /col-left -->
+
+
+      <!-- ══════════════════════════════════════════════════════════
+           COLONNA DESTRA
+           GrigliaEsempi + SpiegazioneSemplice + SpiegazioneTecnica
+      ══════════════════════════════════════════════════════════ -->
+      <section class="col-right" aria-label="Approfondimento e spiegazione">
+
+        <!-- ── GRIGLIA ESEMPI ───────────────────────────────────── -->
+        <div class="wines-section">
+          <p class="section-label">Vini consigliati</p>
+
+          <!-- Primary recommendation -->
+          <div class="wine-card-primary" role="article" aria-label="Scelta principale">
+            <p class="wine-primary-badge">★&nbsp; Scelta consigliata</p>
+            <h2 class="wine-primary-name">Vermentino<br>di Sardegna</h2>
+            <p class="wine-primary-appellation">
+              <span class="denom">DOC</span>Sardegna &nbsp;·&nbsp; vino bianco fermo
+            </p>
+            <div class="wine-primary-tags">
+              <span class="wine-tag">minerale</span>
+              <span class="wine-tag">salino</span>
+              <span class="wine-tag">agrumi</span>
+              <span class="wine-tag">mandorla</span>
+            </div>
+          </div>
+
+          <!-- Alternative cards grid -->
+          <div class="wine-alts-grid" role="list" aria-label="Vini alternativi">
+
+            <div class="wine-card-alt" data-num="02" role="listitem">
+              <p class="wine-alt-num">02</p>
+              <h3 class="wine-alt-name">Greco di Tufo</h3>
+              <p class="wine-alt-appellation">
+                <span class="denom">DOCG</span>Campania
+              </p>
+            </div>
+
+            <div class="wine-card-alt" data-num="03" role="listitem">
+              <p class="wine-alt-num">03</p>
+              <h3 class="wine-alt-name">Vernaccia di San Gimignano</h3>
+              <p class="wine-alt-appellation">
+                <span class="denom">DOCG</span>Toscana
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SPIEGAZIONE SEMPLICE ─────────────────────────────── -->
+        <div class="explanation-card">
+          <p class="section-label" style="margin-bottom: var(--sp-16);">Perché questo vino</p>
+          <p class="explanation-text">
+            Il branzino al forno ha carni delicate con un sapore marino pulito.
+            Un bianco secco e minerale esalta questi profumi senza sovrastarli&thinsp;—
+            lasciando il pesce protagonista del piatto.
+          </p>
+        </div>
+
+        <!-- ── SPIEGAZIONE TECNICA — ACCORDION ──────────────────── -->
+        <div class="accordion">
+          <button class="accordion-btn open" aria-expanded="true" aria-controls="acc-body-tech" onclick="toggleAccordion(this)">
+            <span>Approfondisci — spiegazione tecnica</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="accordion-body open" id="acc-body-tech">
+            <p>
+              Il <strong>Vermentino sardo</strong> porta note salmastre e di macchia
+              mediterranea che rispecchiano l'origine marina del pesce. La sua acidità
+              media (pH&nbsp;~3.3) bilancia i grassi della cottura al forno, mentre la
+              vena ammandorlata finale si armonizza con le patate al rosmarino.
+              L'assenza di passaggio in legno preserva la freschezza agrumata che
+              fa da contrappunto al sapore umami del branzino.
+              <strong>Servire a 10–12&nbsp;°C</strong> in calici a tulipano medio.
+            </p>
+          </div>
+        </div>
+
+      </section>
+      <!-- /col-right -->
+
+    </div>
+    <!-- /result-grid -->
+
+    <!-- ══ CTA FINALE — full-width sotto le 2 colonne ══════════════ -->
+    <div class="cta-footer">
+      <p>Pronto per un altro abbinamento?</p>
+      <a href="#" class="btn-primary">Nuovo abbinamento</a>
+    </div>
+
+    <div style="height: var(--sp-56);"></div>
+
+  </main>
+
+  <!-- Badges mockup -->
+  <div class="viewport-badge" aria-hidden="true">US-022 · Result Desktop</div>
+  <div class="bp-indicator" aria-hidden="true"></div>
+
+  <script>
+    function toggleAccordion(btn) {
+      const body = btn.nextElementSibling;
+      btn.classList.toggle('open');
+      body.classList.toggle('open');
+      btn.setAttribute('aria-expanded', btn.classList.contains('open'));
+    }
+  </script>
+
+</body>
+</html>
